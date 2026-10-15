@@ -35,20 +35,7 @@ class Loggin(Register):
     def __init__(self, user, password):
         self.user = user
         self._password = password
+        
     def loggin():
         pass
-def starting():
-    titulo("Purified Water")
-    datos = {
-        "PRECIO_MEDIO": 10,
-        "PRECIO_COMPLETO": 18,
-        "PRECIO_LITRO": 4,
-        "i": 0,
-        "acumt_l": 0,
-        "acumt_p": 0,
-        "total_descuento": 0,
-        "repeticion": "yes"
-    }
-    print("\033c")
-    return datos
 
