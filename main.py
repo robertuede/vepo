@@ -1,5 +1,13 @@
+import tkinter as tk
+from views.login_view import LoginVentana
 
-class Employee():
+if __name__ == "__main__":
+    root = tk.Tk()
+    app = LoginVentana(root)
+    root.mainloop()
+
+
+"""class Employee():
     def __init__(self, name, lastname1, lastname2, status, address):
         self.name = name
         self.lastname1 = lastname1
@@ -38,4 +46,4 @@ class Loggin(Register):
         
     def loggin():
         pass
-
+"""
