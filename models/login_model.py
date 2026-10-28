@@ -42,8 +42,7 @@ class User:
             return False
 
         consulta_datos = """
-        SELECT l.id_status, 
-               COALESCE(er.id_rol, l.id_rol) AS id_rol
+        SELECT l.id_status, er.id_rol 
         FROM agua_inmaculada.logeo l
         LEFT JOIN agua_inmaculada.employee_rol er ON l.id_employee = er.id_employee
         WHERE l.id_employee = %s;
@@ -65,12 +64,12 @@ class User:
                         f"El usuario '{username}' (ID: {id_employee}) no tiene un id_rol"
                         " válido asignado en la base de datos."
                     )
-                return False
+
+                    return False
 
                 id_status = resultado['id_status']
                 id_rol = resultado['id_rol']
 
-                # 2. Insertar usando id_employee como primer argumento (que llena la columna id_login)
                 cursor.execute(
                     query_log, (id_employee, username, id_status, id_rol))
                 self.conn.commit()
