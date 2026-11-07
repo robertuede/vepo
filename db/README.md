@@ -2,20 +2,6 @@
 
 SGBD: **PostgreSQL 18**. Esquema: `agua_inmaculada`.
 
-## Cómo ejecutar (en este orden)
-
-1. Crear la base una sola vez (como `postgres`): `CREATE DATABASE vepo;`
-2. Ejecutar los scripts sobre esa base:
-
-```bash
-psql -U postgres -d vepo -f db/01_ddl.sql         # estructura (borra y recrea el esquema)
-psql -U postgres -d vepo -f db/02_dml.sql         # datos de prueba ficticios
-psql -U postgres -d vepo -f db/03_consultas.sql   # consultas, vista y procedimiento
-psql -U postgres -d vepo -f db/04_seguridad.sql   # usuarios con privilegios mínimos
-```
-
-Si el esquema ya tenía datos, `01_ddl.sql` los borra. Para volver a empezar, se repite desde el paso 1 del DDL.
-
 ## Qué hace cada archivo
 
 | Archivo | Contenido |
