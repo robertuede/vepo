@@ -1,1 +1,0 @@
-#Empezar a configurar posrtgreSQL

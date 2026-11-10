@@ -4,67 +4,85 @@ from tkinter import messagebox
 from PIL import Image, ImageTk
 from models.login_model import User
 from views.home_view import DashboardVentana
-
-bg_color = "#E5E5E5"
-bl_color= "#BDBDBD"
-c_color= "#3D5A80"
-c_color_hover= "#14213D"
-card_color = "#EDF2F4"      
-sombra_color = "#BDBDBD"    
-
-fuente= "Candara"
+from styles import theme 
 
 class LoginVentana:
 
     def __init__(self, root):
         self.root = root
         self.root.title("Acceso al Sistema")
-        self.root.geometry("890x670")
-        self.root.configure(bg=bg_color)
+        self.root.geometry("1100x650")
+        self.root.configure(bg=theme.COLOR_FONDO)
         self.root.resizable(False, False)
 
         self._crear_interfaz()
 
     def _crear_interfaz(self):
 
-        sombra = tk.Frame(self.root, bg=sombra_color)
-        sombra.place(relx=0.5, rely=0.5, x=6, y=6, anchor="center", width=380, height=430)
+        frame_der = tk.Frame(self.root, width=420, bg=theme.COLOR_FONDO)
+        frame_der.pack(side="right", fill="y")
+        frame_der.pack_propagate(False)
 
-        marco = tk.Frame(self.root, bg=card_color)
-        marco.place(relx=0.5, rely=0.5, anchor="center", width=380, height=430)
+        linea = tk.Frame(self.root, width=2, bg=theme.COLOR_BORDE)
+        linea.pack(side="right", fill="y")
+
+        frame_izq = tk.Frame(self.root, bg=theme.COLOR_FONDO)
+        frame_izq.pack(side="left", fill="both", expand=True)
+
+        lbl_etiqueta = tk.Label(
+            frame_izq,
+            text="CONTROL OPERATIVO / PURIFICADORA",
+            font=(theme.FUENTE, 9, "bold"),
+            fg=theme.COLOR_TEXTO_SUAVE,
+            bg=theme.COLOR_FONDO
+        )
+        lbl_etiqueta.pack(anchor="w", padx=40, pady=(40, 0))
+
+        lbl_vepo = tk.Label(
+                frame_izq,
+                text="VEPO",
+                font=(theme.FUENTE, 32, "bold"),
+                fg=theme.COLOR_TEXTO,
+                bg=theme.COLOR_FONDO
+            )
+        lbl_vepo.pack(anchor="w", padx=40)
+
+
+        marco = tk.Frame(frame_der, bg=theme.COLOR_TARJETA)
+        marco.place(relx=0.5, rely=0.5, anchor="center", width=340, height=430)
        
         lbl_titulo = tk.Label(
-            marco, text="Iniciar Sesión", bg=card_color, font=(fuente, 16, "bold")
+            marco, text="Iniciar Sesión", bg=theme.COLOR_TARJETA, font=(theme.FUENTE, 16, "bold")
         )
         lbl_titulo.pack(pady=25)
 
         lbl_usuario = tk.Label(
-            marco, text="Usuario:",bg=card_color, font=(fuente, 12))
+            marco, text="Usuario:",bg=theme.COLOR_TARJETA, font=(theme.FUENTE, 12))
         lbl_usuario.pack(anchor="w", padx=50, pady=(5, 2))
 
-        self.entry_usuario = tk.Entry(marco, font=(fuente, 11), relief="flat", highlightthickness=1,highlightbackground=bl_color ,highlightcolor=c_color)
+        self.entry_usuario = tk.Entry(marco, font=(theme.FUENTE, 11), relief="flat", highlightthickness=1,highlightbackground=theme.COLOR_BORDE ,highlightcolor=theme.COLOR_BOTON)
         self.entry_usuario.pack(fill="x", padx=50,ipady=6)
 
-        lbl_pass = tk.Label(marco, text="Contraseña:",bg=card_color,
-                            font=(fuente, 12))
+        lbl_pass = tk.Label(marco, text="Contraseña:",bg=theme.COLOR_TARJETA,
+                            font=(theme.FUENTE, 12))
         lbl_pass.pack(anchor="w", padx=50, pady=(15,2))
 
-        self.entry_pass = tk.Entry(marco, font=(fuente, 11), relief="flat",
-            highlightthickness=1, highlightbackground= bl_color ,highlightcolor=c_color, show="*")
+        self.entry_pass = tk.Entry(marco, font=(theme.FUENTE, 11), relief="flat",
+            highlightthickness=1, highlightbackground= theme.COLOR_BORDE ,highlightcolor=theme.COLOR_BOTON, show="*")
         self.entry_pass.pack(fill="x", padx=50, ipady=6)
 
         btn_ingresar = tk.Button(
             marco,
             text="Entrar",
-            font=(fuente, 12, "bold"),
-            bg=c_color,
+            font=(theme.FUENTE, 12, "bold"),
+            bg=theme.COLOR_BOTON,
             fg="white",
             cursor="hand2",
             relief="flat",
             highlightthickness=1,
-            highlightbackground=bl_color,
-            activebackground=c_color_hover,
-            highlightcolor=c_color,
+            highlightbackground=theme.COLOR_BORDE,
+            activebackground=theme.COLOR_BOTON_HOVER,
+            highlightcolor=theme.COLOR_BOTON,
             command=self._validar_login,
         )
         btn_ingresar.pack(fill="x", padx=50, pady=30, ipady=6)
