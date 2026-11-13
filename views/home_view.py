@@ -331,6 +331,9 @@ class DashboardVentana:
         self.content_area.bind(
             "<Button-1>", self.cerrar_sidebar_si_click_fuera)
 
+        self.id_sell_editando = None
+        self.ventas = {}
+
         lbl_titulo = tk.Label(
             self.content_area,
             text="Registrar Ingreso",
@@ -425,7 +428,7 @@ class DashboardVentana:
         frame_boton = tk.Frame(form_frame, bg="#2b2b2b")
         frame_boton.pack(side="left", anchor="s", pady=(22, 0))
 
-        btn_registrar = tk.Button(
+        self.btn_registrar_ingreso = tk.Button(
             frame_boton,
             text="Registrar",
             font=("Helvetica", 11, "bold"),
@@ -436,7 +439,7 @@ class DashboardVentana:
             pady=4,
             command=self.accion_registrar_ingreso,
         )
-        btn_registrar.pack()
+        self.btn_registrar_ingreso.pack()
 
         # TABLA DE HISTORIAL DE VENTAS (Cargado directo desde la Base de Datos)
         lbl_historial = tk.Label(
@@ -491,6 +494,19 @@ class DashboardVentana:
         self.tree_ingresos.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
 
+        frame_botones = tk.Frame(self.content_area, bg="#2b2b2b")
+        frame_botones.pack(anchor="w", padx=20, pady=(0, 15))
+
+        tk.Button(frame_botones, text="Editar seleccionado", bg="#1f5f8b", fg="white",
+                  font=("Helvetica", 10, "bold"), cursor="hand2",
+                  command=self.iniciar_edicion_ingreso).pack(side="left", padx=(0, 10))
+        tk.Button(frame_botones, text="Eliminar seleccionado", bg="#8b0000", fg="white",
+                  font=("Helvetica", 10, "bold"), cursor="hand2",
+                  command=self.eliminar_ingreso).pack(side="left", padx=(0, 10))
+        tk.Button(frame_botones, text="Cancelar edición", bg="#3b3b3b", fg="white",
+                  font=("Helvetica", 10), cursor="hand2",
+                  command=self.salir_edicion_ingreso).pack(side="left")
+
         # Cargar datos desde la base de datos al renderizar la vista
         self.refresh_table_ingresos()
 
@@ -498,13 +514,17 @@ class DashboardVentana:
         """Consulta las ventas registradas en la BD y llena la tabla (Treeview)."""
         for row in self.tree_ingresos.get_children():
             self.tree_ingresos.delete(row)
+        self.ventas = {}
 
         ventas = IngresoModel.get_sells(self)
 
         if ventas:
-            for id_employee, fecha, tipo, cantidad in ventas:
+            for id_sell, id_employee, fecha, tipo, cantidad in ventas:
+                self.ventas[str(id_sell)] = (
+                    id_sell, id_employee, fecha, tipo, cantidad)
                 self.tree_ingresos.insert(
-                    "", "end", values=(id_employee, fecha, tipo, cantidad)
+                    "", "end", iid=str(id_sell),
+                    values=(id_employee, fecha, tipo, cantidad)
                 )
         else:
             self.tree_ingresos.insert(
@@ -530,19 +550,27 @@ class DashboardVentana:
             )
             return
 
-        if self.on_registrar_callback:
-            exito = self.on_registrar_callback(
-                self.id_employee, fecha, tipo, int(cantidad)
-            )
-            if exito:
-                # Refresca la tabla consultando nuevamente los datos insertados en la BD
-                self.refresh_table_ingresos()
-                self.entrada_cantidad.delete(0, tk.END)
-            else:
-                messagebox.showerror(
-                    "Error BD",
-                    "Ocurrió un error al intentar guardar en la base de datos.",
+        if self.id_sell_editando is None:
+            if self.on_registrar_callback:
+                exito = self.on_registrar_callback(
+                    self.id_employee, fecha, tipo, int(cantidad)
                 )
+            else:
+                exito = False
+        else:
+            exito = IngresoModel.actualizar(
+                self.id_sell_editando, fecha, tipo, int(cantidad)
+            )
+
+        if exito:
+            # limpia la cantidad y regresa el botón a "Registrar"
+            self.salir_edicion_ingreso()
+            self.refresh_table_ingresos()
+        else:
+            messagebox.showerror(
+                "Error BD",
+                "Ocurrió un error al intentar guardar en la base de datos.",
+            )
 
     def construir_vista_egresos(self):
         self.content_area.bind(
@@ -571,6 +599,9 @@ class DashboardVentana:
     def construir_vista_parametros(self):
         self.content_area.bind(
             "<Button-1>", self.cerrar_sidebar_si_click_fuera)
+        self.id_editando = None
+        self.registros = {}
+        self.historial_visible = False
 
         lbl_titulo = tk.Label(
             self.content_area,
@@ -747,7 +778,7 @@ class DashboardVentana:
         frame_boton = tk.Frame(form_frame, bg="#2b2b2b")
         frame_boton.pack(side="left", anchor="s", pady=(22, 0))
 
-        self.boton_registrar = tk.Button(
+        self.btn_registrar = tk.Button(
             frame_boton,
             text="Registrar",
             font=("Helvetica", 11, "bold"),
@@ -758,16 +789,25 @@ class DashboardVentana:
             pady=4,
             command=self.accion_registrar_parametros,
         )
-        self.boton_registrar.pack()
+        self.btn_registrar.pack()
 
         # 5. Historial
-        tk.Label(
+
+        self.btn_historial = tk.Button(
             self.content_area,
-            text="Historial de Parámetros Guardados (Base de Datos)",
-            font=("Helvetica", 12, "bold"),
+            text="Ver historial ▼",
+            font=("Helvetica", 11, "bold"),
+            bg="#3b3b3b",
             fg="white",
-            bg="#2b2b2b",
-        ).pack(anchor="w", padx=20, pady=(20, 5))
+            cursor="hand2",
+            padx=15,
+            pady=4,
+            command=self.alternar_historial_parametros,
+        )
+        self.btn_historial.pack(anchor="w", padx=20, pady=(25, 10))
+
+        # Contenedor que se muestra/oculta (aún NO se hace pack aquí)
+        self.frame_historial = tk.Frame(self.content_area, bg="#2b2b2b")
 
         estilo = ttk.Style()
         estilo.theme_use("clam")
@@ -781,17 +821,18 @@ class DashboardVentana:
         encabezados = ["Punto de muestreo", "ID Empleado", "Fecha", "Hora",
                        "Cloro", "pH", "Dureza", "SST", "Temp"]
 
-        frame_tabla = tk.Frame(self.content_area, bg="#2b2b2b")
-        frame_tabla.pack(fill="both", expand=True, padx=20, pady=(0, 15))
+        # antes: self.content_area
+        tabla_frame = tk.Frame(self.frame_historial, bg="#2b2b2b")
+        tabla_frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
 
         self.tabla_parametros = ttk.Treeview(
-            frame_tabla, columns=columnas, show="headings", height=10)
+            tabla_frame, columns=columnas, show="headings", height=10)
         for col, texto in zip(columnas, encabezados):
             self.tabla_parametros.heading(col, text=texto)
             self.tabla_parametros.column(col, anchor="center", width=90)
         self.tabla_parametros.column("punto", width=180)
 
-        scroll = ttk.Scrollbar(frame_tabla, orient="vertical",
+        scroll = ttk.Scrollbar(tabla_frame, orient="vertical",
                                command=self.tabla_parametros.yview)
         self.tabla_parametros.configure(yscrollcommand=scroll.set)
         self.tabla_parametros.pack(side="left", fill="both", expand=True)
@@ -799,20 +840,38 @@ class DashboardVentana:
 
         self.cargar_tabla_parametros()
 
+        # antes: self.content_area
+        frame_botones = tk.Frame(self.frame_historial, bg="#2b2b2b")
+        frame_botones.pack(anchor="w", padx=20, pady=(0, 15))
+
+        tk.Button(frame_botones, text="Editar seleccionado", bg="#1f5f8b", fg="white",
+                  font=("Helvetica", 10, "bold"),
+                  command=self.iniciar_edicion).pack(side="left", padx=(0, 10))
+        tk.Button(frame_botones, text="Eliminar seleccionado", bg="#8b0000", fg="white",
+                  font=("Helvetica", 10, "bold"),
+                  command=self.eliminar_seleccionado).pack(side="left", padx=(0, 10))
+        tk.Button(frame_botones, text="Cancelar edición", bg="#3b3b3b", fg="white",
+                  font=("Helvetica", 10),
+                  command=self.salir_edicion).pack(side="left")
+
         # funciones y cosillas
 
     def cargar_tabla_parametros(self):
         for fila in self.tabla_parametros.get_children():
             self.tabla_parametros.delete(fila)
+        self.registros = {}
 
-        for registro in ParametrosModel.obtener_parametros():
+        for r in ParametrosModel.obtener_parametros():
+            # r = (id_log, id_punto, punto, empleado, fecha, hora, cloro, ph, dureza, sst, temp)
+            self.registros[str(r[0])] = r
             valores = []
-            for v in registro:
+            for v in r[2:]:
                 if v is None:
-                    valores.append("-")   # NULL se ve como guion
+                    valores.append("-")
                 else:
                     valores.append(v)
-            self.tabla_parametros.insert("", "end", values=valores)
+            self.tabla_parametros.insert(
+                "", "end", iid=str(r[0]), values=valores)
 
     def accion_registrar_parametros(self):
         try:
@@ -844,6 +903,7 @@ class DashboardVentana:
         if cloro is None and ph is None and dureza_txt is None and sst is None and temp is None:
             messagebox.showerror("Error de Validación",
                                  "Captura al menos un parámetro.")
+
             return
 
         # Advertencia NOM-127
@@ -856,17 +916,27 @@ class DashboardVentana:
             if not seguir:
                 return
 
-        exito = ParametrosModel.guardar_registro(
-            self.id_employee, fecha_hora, punto_muestreo,
-            cloro, ph, dureza_txt, sst, temp)
+        if self.id_editando is None:
+            exito = ParametrosModel.guardar_registro(
+                self.id_employee, fecha_hora, punto_muestreo,
+                cloro, ph, dureza_txt, sst, temp)
+        else:
+            exito = ParametrosModel.actualizar_registro(
+                self.id_editando, fecha_hora, punto_muestreo,
+                cloro, ph, dureza_txt, sst, temp)
 
         if exito:
-            messagebox.showinfo("Registro Exitoso",
-                                "Parámetros registrados correctamente.")
+            if self.id_editando is None:
+                messagebox.showinfo("Registro Exitoso",
+                                    "Parámetros registrados correctamente.")
+            else:
+                messagebox.showinfo("Registro Actualizado",
+                                    "Los cambios se guardaron correctamente.")
+                self.salir_edicion()
             self.cargar_tabla_parametros()
         else:
             messagebox.showerror("Error de Registro",
-                                 "No se pudieron registrar los parámetros. Inténtalo de nuevo.")
+                                 "No se pudieron guardar los datos. Inténtalo de nuevo.")
 
     def solo_decimal(self, texto):
         # Acepta vacío, números y un solo punto o coma (ej. 0.5, 7,2)
@@ -937,3 +1007,104 @@ class DashboardVentana:
                 f"SST ({sst} ppm) fuera del rango de 10 a 20 ppm en agua purificada.")
 
         return avisos
+
+    def iniciar_edicion(self):
+        seleccion = self.tabla_parametros.selection()
+        if not seleccion:
+            messagebox.showwarning("Selecciona un registro",
+                                   "Elige una fila de la tabla para editar.")
+            return
+        r = self.registros[seleccion[0]]
+        self.id_editando = int(seleccion[0])
+
+        self.entrada_fecha.set_date(datetime.strptime(r[4], "%d/%m/%Y"))
+        hora, minuto = r[5].split(":")
+        self.spin_hora.delete(0, "end")
+        self.spin_hora.insert(0, hora)
+        self.spin_min.delete(0, "end")
+        self.spin_min.insert(0, minuto)
+
+        self.combo_punto_muestreo.current(r[1] - 1)
+
+        for e, valor in zip(self.entradas, r[6:]):
+            e.delete(0, "end")
+            if valor is not None:
+                e.insert(0, valor)
+
+        self.btn_registrar.config(text="Guardar cambios")
+
+    def salir_edicion(self):
+        self.id_editando = None
+        self.btn_registrar.config(text="Registrar")
+        for e in self.entradas:
+            e.delete(0, "end")
+
+    def eliminar_seleccionado(self):
+        seleccion = self.tabla_parametros.selection()
+        if not seleccion:
+            messagebox.showwarning("Selecciona un registro",
+                                   "Elige una fila de la tabla para eliminar.")
+            return
+        r = self.registros[seleccion[0]]
+        confirmar = messagebox.askyesno(
+            "Eliminar registro",
+            f"¿Eliminar el registro de {r[2]} del {r[4]} a las {r[5]}?\n\nEsta acción no se puede deshacer.")
+        if not confirmar:
+            return
+        if ParametrosModel.eliminar_registro(int(seleccion[0])):
+            if self.id_editando == int(seleccion[0]):
+                self.salir_edicion()
+            self.cargar_tabla_parametros()
+        else:
+            messagebox.showerror("Error", "No se pudo eliminar el registro.")
+
+    def alternar_historial_parametros(self):
+        if self.historial_visible:
+            self.frame_historial.pack_forget()
+            self.btn_historial.config(text="Ver historial ▼")
+        else:
+            self.cargar_tabla_parametros()
+            self.frame_historial.pack(fill="both", expand=True)
+            self.btn_historial.config(text="Ocultar historial ▲")
+        self.historial_visible = not self.historial_visible
+
+    def iniciar_edicion_ingreso(self):
+        seleccion = self.tree_ingresos.selection()
+        if not seleccion or seleccion[0] not in self.ventas:
+            messagebox.showwarning("Selecciona un registro",
+                                   "Elige una fila de la tabla para editar.")
+            return
+        # (id_sell, id_employee, fecha, tipo, cantidad)
+        v = self.ventas[seleccion[0]]
+        self.id_sell_editando = v[0]
+
+        self.entrada_fecha.set_date(datetime.strptime(str(v[2]), "%Y-%m-%d"))
+        self.tipo_venta_var.set(v[3])
+        self.entrada_cantidad.delete(0, tk.END)
+        self.entrada_cantidad.insert(0, v[4])
+        self.btn_registrar_ingreso.config(text="Guardar cambios")
+
+    def salir_edicion_ingreso(self):
+        self.id_sell_editando = None
+        self.btn_registrar_ingreso.config(text="Registrar")
+        self.entrada_cantidad.delete(0, tk.END)
+
+    def eliminar_ingreso(self):
+        seleccion = self.tree_ingresos.selection()
+        if not seleccion or seleccion[0] not in self.ventas:
+            messagebox.showwarning("Selecciona un registro",
+                                   "Elige una fila de la tabla para eliminar.")
+            return
+        v = self.ventas[seleccion[0]]
+        confirmar = messagebox.askyesno(
+            "Eliminar venta",
+            f"¿Eliminar la venta de {v[3]} del {v[2]} (cantidad: {v[4]})?\n\n"
+            "Esta acción no se puede deshacer.")
+        if not confirmar:
+            return
+        if IngresoModel.eliminar(v[0]):
+            if self.id_sell_editando == v[0]:
+                self.salir_edicion_ingreso()
+            self.refresh_table_ingresos()
+        else:
+            messagebox.showerror("Error BD", "No se pudo eliminar la venta.")
