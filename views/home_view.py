@@ -1,13 +1,12 @@
 from datetime import datetime
 import tkinter as tk
 from tkinter import ttk, messagebox
-from models.__pycache__.cambiar_pass_model import cambiar_pass
 from models.login_model import User
 from models.ingreso_model import IngresoModel
 from tkcalendar import DateEntry
 from models.parametros_model import ParametrosModel
 import re
-
+from styles import theme
 
 class DashboardVentana:
 
@@ -18,7 +17,7 @@ class DashboardVentana:
         self.root.title("Panel Principal - VEPO")
         self.root.geometry("1280x720")
         self.root.resizable(True, True)
-        self.root.config(bg="#2b2b2b")
+        self.root.config(bg=theme.COLOR_FONDO)
 
         self.nombre_usuario = nombre_usuario
         self.on_registrar_callback = on_registrar_callback
@@ -36,18 +35,18 @@ class DashboardVentana:
         self.sidebar_visible = False
 
         # ================= BARRA SUPERIOR (HEADER) =================
-        top_bar = tk.Frame(self.root, bg="#1e1e1e", height=50)
+        top_bar = tk.Frame(self.root, bg=theme.COLOR_BORDE, height=50)
         top_bar.pack(side="top", fill="x")
         top_bar.pack_propagate(False)
 
         self.btn_hamburguesa = tk.Button(
             top_bar,
             text="☰",
-            font=("Helvetica", 16, "bold"),
-            bg="#1e1e1e",
-            fg="white",
+            font=(theme.FUENTE, 16, "bold"),
+            bg=theme.COLOR_BORDE,
+            fg=theme.COLOR_TARJETA,
             bd=0,
-            activebackground="#333333",
+            activebackground=theme.COLOR_BOTON_HOVER,
             activeforeground="white",
             cursor="hand2",
             command=self.toggle_sidebar,
@@ -56,19 +55,21 @@ class DashboardVentana:
 
         lbl_vepo = tk.Label(
             top_bar,
-            text="vepo",
-            font=("Comic Sans MS", 14, "bold"),
-            fg="white",
-            bg="#1e1e1e",
+            text="VEPO",
+            font=(theme.FUENTE, 14, "bold"),
+            fg=theme.COLOR_TARJETA,
+            bg=theme.COLOR_BORDE,
         )
         lbl_vepo.pack(side="left", padx=10)
 
         btn_ingresos = tk.Button(
             top_bar,
             text="Ingresos",
-            font=("Helvetica", 10, "bold"),
-            bg="#4CAF50",
-            fg="black",
+            font=(theme.FUENTE, 10, "bold"),
+            bg=theme.COLOR_TEXTO_SUAVE,
+            fg=theme.COLOR_BORDE,
+            activebackground=theme.COLOR_BOTON_HOVER,
+            activeforeground="white",
             cursor="hand2",
             bd=0,
             padx=12,
@@ -80,9 +81,11 @@ class DashboardVentana:
         btn_egresos = tk.Button(
             top_bar,
             text="Egresos",
-            font=("Helvetica", 10, "bold"),
-            bg="#FF9800",
-            fg="black",
+            font=(theme.FUENTE, 10, "bold"),
+            bg=theme.COLOR_TEXTO_SUAVE,
+            fg=theme.COLOR_BORDE,
+            activebackground=theme.COLOR_BOTON_HOVER,
+            activeforeground="white",
             cursor="hand2",
             bd=0,
             padx=12,
@@ -94,9 +97,11 @@ class DashboardVentana:
         btn_parametros = tk.Button(
             top_bar,
             text="Parámetros",
-            font=("Helvetica", 10, "bold"),
-            bg="#25E6A0",
-            fg="black",
+            font=(theme.FUENTE, 10, "bold"),
+            bg=theme.COLOR_TEXTO_SUAVE,
+            fg=theme.COLOR_BORDE,
+            activebackground=theme.COLOR_BOTON_HOVER,
+            activeforeground="white",
             cursor="hand2",
             bd=0,
             padx=12,
@@ -109,13 +114,13 @@ class DashboardVentana:
             top_bar,
             text=f"Usuario: {nombre_usuario}",
             font=("Helvetica", 10),
-            fg="#cccccc",
-            bg="#1e1e1e",
+            fg=theme.COLOR_TARJETA,
+            bg=theme.COLOR_BORDE,
         )
         lbl_mensaje.pack(side="right", padx=15)
 
         # ================= CONTENEDOR PRINCIPAL =================
-        self.body_container = tk.Frame(self.root, bg="#2b2b2b")
+        self.body_container = tk.Frame(self.root, bg=theme.COLOR_FONDO)
         self.body_container.pack(fill="both", expand=True)
 
         # ================= MENÚ LATERAL DESPLEGABLE (SIDEBAR) =================
@@ -136,7 +141,7 @@ class DashboardVentana:
             text="👥  Administrar Usuarios",
             font=("Helvetica", 10),
             bg="#1e1e1e",
-            fg="white" if self.es_admin else "#666666",
+            fg=theme.COLOR_TEXTO if self.es_admin else "#666666",
             bd=0,
             anchor="w",
             padx=15,
@@ -154,7 +159,7 @@ class DashboardVentana:
             text="🔑  Cambiar Contraseña",
             font=("Helvetica", 10),
             bg="#1e1e1e",
-            fg="white",
+            fg=theme.COLOR_TEXTO,
             bd=0,
             anchor="w",
             padx=15,
@@ -172,7 +177,7 @@ class DashboardVentana:
         btn_cerrar_side = tk.Button(
             self.sidebar,
             text="🚪  Cerrar Sesión",
-            font=("Helvetica", 10, "bold"),
+            font=(theme.FUENTE, 10, "bold"),
             bg="#1e1e1e",
             fg="#f44336",
             bd=0,
@@ -187,7 +192,8 @@ class DashboardVentana:
         btn_cerrar_side.pack(fill="x")
 
         # ================= ÁREA DE CONTENIDO =================
-        self.content_area = tk.Frame(self.body_container, bg="#2b2b2b")
+        self.content_area = tk.Frame(self.body_container, 
+                                     bg=theme.COLOR_FONDO)
         self.content_area.pack(side="right", fill="both", expand=True)
 
         # Cierre automático al hacer clic en el área principal
@@ -232,7 +238,7 @@ class DashboardVentana:
         modal.title("Cambiar Contraseña")
         modal.geometry("380x280")
         modal.resizable(False, False)
-        modal.config(bg="#2b2b2b")
+        modal.config(bg=theme.COLOR_TARJETA)
         modal.grab_set()
 
         modal.update_idletasks()
@@ -244,34 +250,34 @@ class DashboardVentana:
             modal,
             text="Cambiar Contraseña",
             font=("Helvetica", 12, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(pady=15)
 
-        frame_inputs = tk.Frame(modal, bg="#2b2b2b")
+        frame_inputs = tk.Frame(modal, bg=theme.COLOR_TARJETA)
         frame_inputs.pack(padx=20, pady=5, fill="x")
 
         tk.Label(
             frame_inputs,
             text="Contraseña actual:",
-            fg="white",
-            bg="#2b2b2b",
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
             font=("Helvetica", 9),
         ).pack(anchor="w")
         txt_actual = tk.Entry(
-            frame_inputs, show="*", bg="#3b3b3b", fg="white", font=("Helvetica", 10)
+            frame_inputs, show="*", bg=theme.COLOR_CAMPO, fg=theme.COLOR_TEXTO, font=("Helvetica", 10)
         )
         txt_actual.pack(fill="x", pady=(0, 10), ipady=3)
 
         tk.Label(
             frame_inputs,
             text="Nueva contraseña:",
-            fg="white",
-            bg="#2b2b2b",
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
             font=("Helvetica", 9),
         ).pack(anchor="w")
         txt_nueva = tk.Entry(
-            frame_inputs, show="*", bg="#3b3b3b", fg="white", font=("Helvetica", 10)
+            frame_inputs, show="*", bg=theme.COLOR_CAMPO, fg=theme.COLOR_TEXTO, font=("Helvetica", 10)
         )
         txt_nueva.pack(fill="x", pady=(0, 15), ipady=3)
 
@@ -295,8 +301,8 @@ class DashboardVentana:
             modal,
             text="Guardar Cambio",
             bg="#245f8a",
-            fg="white",
-            font=("Helvetica", 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            font=(theme.FUENTE, 10, "bold"),
             bd=0,
             pady=5,
             cursor="hand2",
@@ -337,50 +343,64 @@ class DashboardVentana:
         lbl_titulo = tk.Label(
             self.content_area,
             text="Registrar Ingreso",
-            font=("Helvetica", 14, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 18, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_FONDO
         )
         lbl_titulo.pack(anchor="w", padx=20, pady=(15, 10))
+        card = tk.Frame(
+            self.content_area,
+            bg=theme.COLOR_TARJETA,
+            bd=1,
+            relief="solid"
+        )
 
-        form_frame = tk.Frame(self.content_area, bg="#2b2b2b")
-        form_frame.pack(anchor="w", padx=20, pady=5)
+        card.pack(
+            anchor="w",
+            padx=30,
+            pady=(0,20)
+        )
+        
+
+
+        form_frame = tk.Frame(self.content_area, bg=theme.COLOR_TARJETA)
+        form_frame.pack(padx=20, pady=20)
 
         # 1. FECHA
-        frame_fecha = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_fecha = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_fecha.pack(side="left", padx=(0, 20), anchor="n")
 
         tk.Label(
             frame_fecha,
             text="Fecha (dd/mm/aaaa)",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(anchor="w", pady=(0, 5))
 
         self.entrada_fecha = DateEntry(
             frame_fecha,
-            font=("Helvetica", 11),
+            font=(theme.FUENTE, 11),
             width=15,
-            bg="#3b3b3b",
-            fg="white",
+            bg=theme.COLOR_CAMPO,
+            fg=theme.COLOR_TEXTO,
             date_pattern="dd/mm/yyyy",
-            insertbackground="white",
+            insertbackground=theme.COLOR_TEXTO,
             borderwidth=1,
             relief="solid",
         )
         self.entrada_fecha.pack(ipady=4)
 
         # 2. TIPO DE VENTA
-        frame_tipo = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_tipo = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_tipo.pack(side="left", padx=(0, 20), anchor="n")
 
         tk.Label(
             frame_tipo,
             text="Tipo de venta",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(anchor="w", pady=(0, 5))
 
         self.tipo_venta_var = tk.StringVar(value="Ventana")
@@ -392,51 +412,54 @@ class DashboardVentana:
                 variable=self.tipo_venta_var,
                 value=opc,
                 font=("Helvetica", 10),
-                fg="white",
-                bg="#2b2b2b",
-                selectcolor="#3b3b3b",
-                activebackground="#2b2b2b",
-                activeforeground="white",
+                fg=theme.COLOR_TEXTO,
+                bg=theme.COLOR_TARJETA,
+                selectcolor=theme.COLOR_TARJETA,
+                activebackground=theme.COLOR_TARJETA,
+                activeforeground=theme.COLOR_TEXTO
             )
             rb.pack(anchor="w", pady=2)
 
         # 3. CANTIDAD
-        frame_cantidad = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_cantidad = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_cantidad.pack(side="left", padx=(0, 20), anchor="n")
 
         tk.Label(
             frame_cantidad,
             text="Cantidad",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(anchor="w", pady=(0, 5))
 
         self.entrada_cantidad = tk.Entry(
             frame_cantidad,
-            font=("Helvetica", 11),
+            font=(theme.FUENTE, 11),
             width=15,
-            bg="#3b3b3b",
-            fg="white",
-            insertbackground="white",
+            bg=theme.COLOR_CAMPO,
+            fg=theme.COLOR_TEXTO,
+            insertbackground=theme.COLOR_TEXTO,
             borderwidth=1,
             relief="solid",
         )
         self.entrada_cantidad.pack(ipady=4)
 
         # 4. BOTÓN REGISTRAR
-        frame_boton = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_boton = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_boton.pack(side="left", anchor="s", pady=(22, 0))
 
         self.btn_registrar_ingreso = tk.Button(
             frame_boton,
             text="Registrar",
-            font=("Helvetica", 11, "bold"),
-            bg="#245f8a",
+            font=(theme.FUENTE, 11, "bold"),
+            bg=theme.COLOR_BOTON,
             fg="white",
+            activebackground=theme.COLOR_BOTON_HOVER,
+            activeforeground="white",
             cursor="hand2",
+            bd=0,
             padx=15,
-            pady=4,
+            pady=8,
             command=self.accion_registrar_ingreso,
         )
         self.btn_registrar_ingreso.pack()
@@ -445,29 +468,43 @@ class DashboardVentana:
         lbl_historial = tk.Label(
             self.content_area,
             text="Historial de Ventas Guardadas (Base de Datos)",
-            font=("Helvetica", 12, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 12, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_FONDO,
         )
         lbl_historial.pack(anchor="w", padx=20, pady=(25, 10))
+        card_tabla = tk.Frame(
+            self.content_area,
+            bg=theme.COLOR_TARJETA,
+            bd=1,
+            relief="solid"
+        )
 
-        tabla_frame = tk.Frame(self.content_area, bg="#2b2b2b")
+        card_tabla.pack(
+            fill="both",
+            expand=True,
+            padx=20,
+            pady=(0,20)
+        )
+
+        tabla_frame = tk.Frame(self.content_area, bg=theme.COLOR_TARJETA)
         tabla_frame.pack(fill="both", expand=True, padx=20, pady=(0, 20))
 
         style = ttk.Style()
         style.theme_use("clam")
         style.configure(
             "Treeview",
-            background="#3b3b3b",
-            foreground="white",
-            fieldbackground="#3b3b3b",
-            rowheight=25,
+                background="white",
+                foreground=theme.COLOR_TEXTO,
+                fieldbackground="white",
+                rowheight=30,
+                font=(theme.FUENTE, 10)
         )
         style.configure(
             "Treeview.Heading",
-            background="#1e1e1e",
+            background=theme.COLOR_BOTON,
             foreground="white",
-            font=("Helvetica", 10, "bold"),
+            font=(theme.FUENTE, 10, "bold")
         )
         style.map("Treeview", background=[("selected", "#245f8a")])
 
@@ -494,17 +531,17 @@ class DashboardVentana:
         self.tree_ingresos.pack(side="left", fill="both", expand=True)
         scrollbar.pack(side="right", fill="y")
 
-        frame_botones = tk.Frame(self.content_area, bg="#2b2b2b")
+        frame_botones = tk.Frame(self.content_area, bg=theme.COLOR_FONDO)
         frame_botones.pack(anchor="w", padx=20, pady=(0, 15))
 
-        tk.Button(frame_botones, text="Editar seleccionado", bg="#1f5f8b", fg="white",
-                  font=("Helvetica", 10, "bold"), cursor="hand2",
+        tk.Button(frame_botones, text="Editar seleccionado", bg=theme.COLOR_BOTON, fg="white",
+                  font=(theme.FUENTE, 10, "bold"), cursor="hand2",
                   command=self.iniciar_edicion_ingreso).pack(side="left", padx=(0, 10))
-        tk.Button(frame_botones, text="Eliminar seleccionado", bg="#8b0000", fg="white",
-                  font=("Helvetica", 10, "bold"), cursor="hand2",
-                  command=self.eliminar_ingreso).pack(side="left", padx=(0, 10))
-        tk.Button(frame_botones, text="Cancelar edición", bg="#3b3b3b", fg="white",
-                  font=("Helvetica", 10), cursor="hand2",
+        tk.Button(frame_botones, text="Eliminar seleccionado", bg=theme.COLOR_PELIGRO, fg="white",
+                  font=(theme.FUENTE, 10, "bold"), cursor="hand2",
+                  command=self.eliminar_ingreso).pack (side="left", padx=(0, 10))
+        tk.Button(frame_botones, text="Cancelar edición", bg=theme.COLOR_TEXTO_SUAVE, fg=theme.COLOR_BORDE,
+                  font=(theme.FUENTE, 10), cursor="hand2",
                   command=self.salir_edicion_ingreso).pack(side="left")
 
         # Cargar datos desde la base de datos al renderizar la vista
@@ -580,8 +617,8 @@ class DashboardVentana:
             self.content_area,
             text="Gestión de Egresos",
             font=("Helvetica", 16, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         )
         lbl_titulo.pack(pady=20)
 
@@ -590,7 +627,7 @@ class DashboardVentana:
             text="Aquí van los registros y formularios de egresos.",
             font=("Helvetica", 11),
             fg="#cccccc",
-            bg="#2b2b2b",
+            bg=theme.COLOR_TARJETA,
         )
         lbl_info.pack(pady=5)
 
@@ -607,32 +644,32 @@ class DashboardVentana:
             self.content_area,
             text="Registrar Parámetros",
             font=("Helvetica", 14, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         )
         lbl_titulo.pack(anchor="w", padx=20, pady=(15, 10))
 
-        form_frame = tk.Frame(self.content_area, bg="#2b2b2b")
+        form_frame = tk.Frame(self.content_area, bg=theme.COLOR_TARJETA)
         form_frame.pack(anchor="w", padx=20, pady=5)
 
         # 1. FECHA
-        frame_fecha = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_fecha = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_fecha.pack(side="left", padx=(0, 20), anchor="n")
 
         tk.Label(
             frame_fecha,
             text="Fecha (dd/mm/aaaa)",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(anchor="w", pady=(0, 5))
 
         self.entrada_fecha = DateEntry(
             frame_fecha,
             font=("Helvetica", 11),
             width=15,
-            bg="#3b3b3b",
-            fg="white",
+            bg=theme.COLOR.CAMPO,
+            fg=theme.COLOR_TEXTO,
             date_pattern="dd/mm/yyyy",
             insertbackground="white",
             borderwidth=1,
@@ -641,20 +678,20 @@ class DashboardVentana:
         self.entrada_fecha.pack(ipady=4)
 
         # 2. HORA (Usando tk.Spinbox nativo para Horas y Minutos)
-        frame_hora = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_hora = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_hora.pack(side="left", padx=(0, 20), anchor="n")
 
         tk.Label(
             frame_hora,
             text="Hora (HH:MM)",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(anchor="w", pady=(0, 5))
 
         caja_hora = tk.Frame(
             frame_hora,
-            bg="#3b3b3b",
+            bg=theme.COLOR.CAMPO,
             highlightbackground="white",
             highlightthickness=1,
         )
@@ -671,9 +708,9 @@ class DashboardVentana:
             width=3,
             justify="center",
             font=("Helvetica", 11),
-            bg="#3b3b3b", fg="white",
+            bg=theme.COLOR.CAMPO, fg=theme.COLOR_TEXTO,
             insertbackground="white",
-            buttonbackground="#3b3b3b",
+            buttonbackground=theme.COLOR.CAMPO,
             relief="flat", borderwidth=0,
             validate="key",
             validatecommand=vcmd_hora,
@@ -683,7 +720,7 @@ class DashboardVentana:
         tk.Label(
             caja_hora, text=":",
             font=("Helvetica", 11, "bold"),
-            fg="white", bg="#3b3b3b",
+            fg=theme.COLOR_TEXTO, bg=theme.COLOR.CAMPO,
         ).pack(side="left")
 
         self.spin_min = tk.Spinbox(
@@ -694,9 +731,9 @@ class DashboardVentana:
             width=3,
             justify="center",
             font=("Helvetica", 11),
-            bg="#3b3b3b", fg="white",
+            bg=theme.COLOR.CAMPO, fg=theme.COLOR_TEXTO,
             insertbackground="white",
-            buttonbackground="#3b3b3b",
+            buttonbackground=theme.COLOR.CAMPO,
             relief="flat", borderwidth=0,
             validate="key",
             validatecommand=vcmd_hora,
@@ -710,15 +747,15 @@ class DashboardVentana:
         self.spin_min.insert(0, ahora.strftime("%M"))
 
         # 3 Punto de muestreo
-        frame_punto_muestreo = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_punto_muestreo = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_punto_muestreo.pack(side="left", padx=(0, 20), anchor="n")
 
         tk.Label(
             frame_punto_muestreo,
             text="Punto de muestreo",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+            font=(theme.FUENTE, 10, "bold"),
+            fg=theme.COLOR_TEXTO,
+            bg=theme.COLOR_TARJETA,
         ).pack(anchor="w", pady=(0, 5))
 
         self.combo_punto_muestreo = ttk.Combobox(
@@ -733,7 +770,7 @@ class DashboardVentana:
         self.combo_punto_muestreo.current(0)
 
         # 4. Registro de parámetros
-        frame_parametros = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_parametros = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_parametros.pack(side="left", padx=(0, 20), anchor="n")
 
         vcmd_decimal = (self.content_area.register(self.solo_decimal), "%P")
@@ -747,9 +784,9 @@ class DashboardVentana:
             tk.Label(
                 frame_parametros,
                 text=etiquetas[i],
-                font=("Helvetica", 10, "bold"),
-                fg="white",
-                bg="#2b2b2b",
+                font=(theme.FUENTE, 10, "bold"),
+                fg=theme.COLOR_TEXTO,
+                bg=theme.COLOR_TARJETA,
             ).grid(row=0, column=i, sticky="w",
                    padx=(0 if i == 0 else 8, 8), pady=(0, 5))
 
@@ -757,8 +794,8 @@ class DashboardVentana:
                 frame_parametros,
                 width=10,
                 font=("Helvetica", 11),
-                bg="#3b3b3b",
-                fg="white",
+                bg=theme.COLOR.CAMPO,
+                fg=theme.COLOR_TEXTO,
                 insertbackground="white",
                 borderwidth=1,
                 relief="solid",
@@ -775,7 +812,7 @@ class DashboardVentana:
         self.e_dureza.config(validatecommand=vcmd_dureza)
 
         # Boton Registrar
-        frame_boton = tk.Frame(form_frame, bg="#2b2b2b")
+        frame_boton = tk.Frame(form_frame, bg=theme.COLOR_TARJETA)
         frame_boton.pack(side="left", anchor="s", pady=(22, 0))
 
         self.btn_registrar = tk.Button(
@@ -783,7 +820,7 @@ class DashboardVentana:
             text="Registrar",
             font=("Helvetica", 11, "bold"),
             bg="#245f8a",
-            fg="white",
+            fg=theme.COLOR_TEXTO,
             cursor="hand2",
             padx=15,
             pady=4,
@@ -797,8 +834,8 @@ class DashboardVentana:
             self.content_area,
             text="Ver historial ▼",
             font=("Helvetica", 11, "bold"),
-            bg="#3b3b3b",
-            fg="white",
+            bg=theme.COLOR.CAMPO,
+            fg=theme.COLOR_TEXTO,
             cursor="hand2",
             padx=15,
             pady=4,
@@ -807,14 +844,14 @@ class DashboardVentana:
         self.btn_historial.pack(anchor="w", padx=20, pady=(25, 10))
 
         # Contenedor que se muestra/oculta (aún NO se hace pack aquí)
-        self.frame_historial = tk.Frame(self.content_area, bg="#2b2b2b")
+        self.frame_historial = tk.Frame(self.content_area, bg=theme.COLOR_TARJETA)
 
         estilo = ttk.Style()
         estilo.theme_use("clam")
-        estilo.configure("Treeview", background="#3b3b3b", fieldbackground="#3b3b3b",
+        estilo.configure("Treeview", background=theme.COLOR.CAMPO, fieldbackground=theme.COLOR.CAMPO,
                          foreground="white", rowheight=26, font=("Helvetica", 10))
         estilo.configure("Treeview.Heading", background="#1a1a1a", foreground="white",
-                         font=("Helvetica", 10, "bold"))
+                         font=(theme.FUENTE, 10, "bold"))
 
         columnas = ("punto", "empleado", "fecha", "hora",
                     "cloro", "ph", "dureza", "sst", "temp")
@@ -822,7 +859,7 @@ class DashboardVentana:
                        "Cloro", "pH", "Dureza", "SST", "Temp"]
 
         # antes: self.content_area
-        tabla_frame = tk.Frame(self.frame_historial, bg="#2b2b2b")
+        tabla_frame = tk.Frame(self.frame_historial, bg=theme.COLOR_TARJETA)
         tabla_frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
 
         self.tabla_parametros = ttk.Treeview(
@@ -841,16 +878,16 @@ class DashboardVentana:
         self.cargar_tabla_parametros()
 
         # antes: self.content_area
-        frame_botones = tk.Frame(self.frame_historial, bg="#2b2b2b")
+        frame_botones = tk.Frame(self.frame_historial, bg=theme.COLOR_TARJETA)
         frame_botones.pack(anchor="w", padx=20, pady=(0, 15))
 
-        tk.Button(frame_botones, text="Editar seleccionado", bg="#1f5f8b", fg="white",
-                  font=("Helvetica", 10, "bold"),
+        tk.Button(frame_botones, text="Editar seleccionado", bg="#1f5f8b", fg=theme.COLOR_TEXTO,
+                  font=(theme.FUENTE, 10, "bold"),
                   command=self.iniciar_edicion).pack(side="left", padx=(0, 10))
-        tk.Button(frame_botones, text="Eliminar seleccionado", bg="#8b0000", fg="white",
-                  font=("Helvetica", 10, "bold"),
+        tk.Button(frame_botones, text="Eliminar seleccionado", bg="#8b0000", fg=theme.COLOR_TEXTO,
+                  font=(theme.FUENTE, 10, "bold"),
                   command=self.eliminar_seleccionado).pack(side="left", padx=(0, 10))
-        tk.Button(frame_botones, text="Cancelar edición", bg="#3b3b3b", fg="white",
+        tk.Button(frame_botones, text="Cancelar edición", bg=theme.COLOR_CAMPO, fg=theme.COLOR_TEXTO,
                   font=("Helvetica", 10),
                   command=self.salir_edicion).pack(side="left")
 

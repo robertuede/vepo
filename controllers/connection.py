@@ -9,7 +9,7 @@ def crear_conexion():
             host="localhost",
             database="vepo",
             user="postgres",
-            password="UTDsebas27",
+            password="Nejihyuga67",
             port="5432"
         )
         print("Conexión exitosa a PostgreSQL")
