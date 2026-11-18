@@ -2,7 +2,7 @@ import tkinter as tk
 from tkinter import ttk
 
 
-class Administracion:
+class Admin:
     def __init__(self, root, nombre_completo):
         super().__init__(root)
         self.root = root

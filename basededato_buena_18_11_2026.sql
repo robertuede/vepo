@@ -2,17 +2,16 @@
 -- PostgreSQL database dump
 --
 
-\restrict kK55nWewIsZkL1GcL83ZzbJSVdcMHlxpNjAcG1TkOiLtNC2agpIc6MijDvO48JJ
+\restrict TZT4u2DzKRBDCrrZBZ9aETbWQhugMRzg0EVimZOlIMmo1qDdqc0vZxchdFeNJZ1
 
--- Dumped from database version 18.6
--- Dumped by pg_dump version 18.6
+-- Dumped from database version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+-- Dumped by pg_dump version 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
 
--- Started on 2026-10-29 11:08:01
+-- Started on 2026-11-18 12:53:54 CST
 
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
-SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -22,7 +21,7 @@ SET client_min_messages = warning;
 SET row_security = off;
 
 --
--- TOC entry 6 (class 2615 OID 16531)
+-- TOC entry 6 (class 2615 OID 16389)
 -- Name: agua_inmaculada; Type: SCHEMA; Schema: -; Owner: postgres
 --
 
@@ -36,7 +35,7 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- TOC entry 234 (class 1259 OID 16744)
+-- TOC entry 216 (class 1259 OID 16390)
 -- Name: closings_cash; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -53,8 +52,8 @@ CREATE TABLE agua_inmaculada.closings_cash (
 ALTER TABLE agua_inmaculada.closings_cash OWNER TO postgres;
 
 --
--- TOC entry 5123 (class 0 OID 0)
--- Dependencies: 234
+-- TOC entry 3557 (class 0 OID 0)
+-- Dependencies: 216
 -- Name: TABLE closings_cash; Type: COMMENT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -62,7 +61,7 @@ COMMENT ON TABLE agua_inmaculada.closings_cash IS 'regiatros de corte de caja';
 
 
 --
--- TOC entry 220 (class 1259 OID 16532)
+-- TOC entry 217 (class 1259 OID 16395)
 -- Name: employee; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -80,7 +79,7 @@ CREATE TABLE agua_inmaculada.employee (
 ALTER TABLE agua_inmaculada.employee OWNER TO postgres;
 
 --
--- TOC entry 222 (class 1259 OID 16547)
+-- TOC entry 218 (class 1259 OID 16400)
 -- Name: employee-sampling_log; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -93,7 +92,7 @@ CREATE TABLE agua_inmaculada."employee-sampling_log" (
 ALTER TABLE agua_inmaculada."employee-sampling_log" OWNER TO postgres;
 
 --
--- TOC entry 223 (class 1259 OID 16551)
+-- TOC entry 219 (class 1259 OID 16403)
 -- Name: employee_address; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -109,7 +108,7 @@ CREATE TABLE agua_inmaculada.employee_address (
 ALTER TABLE agua_inmaculada.employee_address OWNER TO postgres;
 
 --
--- TOC entry 224 (class 1259 OID 16559)
+-- TOC entry 220 (class 1259 OID 16408)
 -- Name: employee_contact; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -124,20 +123,20 @@ CREATE TABLE agua_inmaculada.employee_contact (
 ALTER TABLE agua_inmaculada.employee_contact OWNER TO postgres;
 
 --
--- TOC entry 221 (class 1259 OID 16542)
+-- TOC entry 221 (class 1259 OID 16413)
 -- Name: employee_rol; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
 CREATE TABLE agua_inmaculada.employee_rol (
-    id_employee integer CONSTRAINT "employee-rol_id_employee_not_null" NOT NULL,
-    id_rol integer CONSTRAINT "employee-rol_id_rol_not_null" NOT NULL
+    id_employee integer NOT NULL,
+    id_rol integer NOT NULL
 );
 
 
 ALTER TABLE agua_inmaculada.employee_rol OWNER TO postgres;
 
 --
--- TOC entry 233 (class 1259 OID 16727)
+-- TOC entry 222 (class 1259 OID 16416)
 -- Name: expenditures; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -153,8 +152,8 @@ CREATE TABLE agua_inmaculada.expenditures (
 ALTER TABLE agua_inmaculada.expenditures OWNER TO postgres;
 
 --
--- TOC entry 5124 (class 0 OID 0)
--- Dependencies: 233
+-- TOC entry 3558 (class 0 OID 0)
+-- Dependencies: 222
 -- Name: TABLE expenditures; Type: COMMENT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -162,7 +161,7 @@ COMMENT ON TABLE agua_inmaculada.expenditures IS 'registro de egresos';
 
 
 --
--- TOC entry 225 (class 1259 OID 16564)
+-- TOC entry 223 (class 1259 OID 16421)
 -- Name: log; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -179,7 +178,7 @@ CREATE TABLE agua_inmaculada.log (
 ALTER TABLE agua_inmaculada.log OWNER TO postgres;
 
 --
--- TOC entry 235 (class 1259 OID 24628)
+-- TOC entry 224 (class 1259 OID 16426)
 -- Name: log_id_log_seq; Type: SEQUENCE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -194,7 +193,7 @@ ALTER TABLE agua_inmaculada.log ALTER COLUMN id_log ADD GENERATED ALWAYS AS IDEN
 
 
 --
--- TOC entry 226 (class 1259 OID 16574)
+-- TOC entry 225 (class 1259 OID 16427)
 -- Name: logeo; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -210,25 +209,40 @@ CREATE TABLE agua_inmaculada.logeo (
 ALTER TABLE agua_inmaculada.logeo OWNER TO postgres;
 
 --
--- TOC entry 227 (class 1259 OID 16583)
+-- TOC entry 226 (class 1259 OID 16432)
 -- Name: parameter_measurement; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
 CREATE TABLE agua_inmaculada.parameter_measurement (
     id_measurement integer NOT NULL,
     id_sampling_log integer NOT NULL,
-    chlorine real NOT NULL,
-    ph real NOT NULL,
-    hardness real NOT NULL,
-    sst real NOT NULL,
-    temperature real NOT NULL
+    chlorine real,
+    ph real,
+    hardness character varying(10),
+    sst real,
+    temperature real
 );
 
 
 ALTER TABLE agua_inmaculada.parameter_measurement OWNER TO postgres;
 
 --
--- TOC entry 228 (class 1259 OID 16593)
+-- TOC entry 235 (class 1259 OID 16563)
+-- Name: parameter_measurement_id_measurement_seq; Type: SEQUENCE; Schema: agua_inmaculada; Owner: postgres
+--
+
+ALTER TABLE agua_inmaculada.parameter_measurement ALTER COLUMN id_measurement ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME agua_inmaculada.parameter_measurement_id_measurement_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 227 (class 1259 OID 16435)
 -- Name: rol; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -242,34 +256,66 @@ CREATE TABLE agua_inmaculada.rol (
 ALTER TABLE agua_inmaculada.rol OWNER TO postgres;
 
 --
--- TOC entry 229 (class 1259 OID 16599)
+-- TOC entry 228 (class 1259 OID 16438)
 -- Name: sampling_log; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
 CREATE TABLE agua_inmaculada.sampling_log (
     id_sampling_log integer NOT NULL,
-    id_employee integer NOT NULL
+    id_employee integer NOT NULL,
+    date_time timestamp without time zone,
+    id_sampling_point integer
 );
 
 
 ALTER TABLE agua_inmaculada.sampling_log OWNER TO postgres;
 
 --
--- TOC entry 230 (class 1259 OID 16604)
+-- TOC entry 234 (class 1259 OID 16562)
+-- Name: sampling_log_id_sampling_log_seq; Type: SEQUENCE; Schema: agua_inmaculada; Owner: postgres
+--
+
+ALTER TABLE agua_inmaculada.sampling_log ALTER COLUMN id_sampling_log ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME agua_inmaculada.sampling_log_id_sampling_log_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 229 (class 1259 OID 16441)
 -- Name: sampling_point; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
 CREATE TABLE agua_inmaculada.sampling_point (
     id_sampling_point integer NOT NULL,
-    id_measurement integer NOT NULL,
-    name character varying NOT NULL
+    name character varying NOT NULL,
+    clave character varying(5) NOT NULL
 );
 
 
 ALTER TABLE agua_inmaculada.sampling_point OWNER TO postgres;
 
 --
--- TOC entry 232 (class 1259 OID 16710)
+-- TOC entry 233 (class 1259 OID 16561)
+-- Name: sampling_point_id_sampling_point_seq; Type: SEQUENCE; Schema: agua_inmaculada; Owner: postgres
+--
+
+ALTER TABLE agua_inmaculada.sampling_point ALTER COLUMN id_sampling_point ADD GENERATED BY DEFAULT AS IDENTITY (
+    SEQUENCE NAME agua_inmaculada.sampling_point_id_sampling_point_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 230 (class 1259 OID 16446)
 -- Name: sells; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -285,8 +331,8 @@ CREATE TABLE agua_inmaculada.sells (
 ALTER TABLE agua_inmaculada.sells OWNER TO postgres;
 
 --
--- TOC entry 5125 (class 0 OID 0)
--- Dependencies: 232
+-- TOC entry 3559 (class 0 OID 0)
+-- Dependencies: 230
 -- Name: TABLE sells; Type: COMMENT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -294,7 +340,22 @@ COMMENT ON TABLE agua_inmaculada.sells IS 'registro de ingresos/ventas';
 
 
 --
--- TOC entry 231 (class 1259 OID 16612)
+-- TOC entry 232 (class 1259 OID 16560)
+-- Name: sells_id_sell_seq; Type: SEQUENCE; Schema: agua_inmaculada; Owner: postgres
+--
+
+ALTER TABLE agua_inmaculada.sells ALTER COLUMN id_sell ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME agua_inmaculada.sells_id_sell_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- TOC entry 231 (class 1259 OID 16451)
 -- Name: status; Type: TABLE; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -308,8 +369,8 @@ CREATE TABLE agua_inmaculada.status (
 ALTER TABLE agua_inmaculada.status OWNER TO postgres;
 
 --
--- TOC entry 5116 (class 0 OID 16744)
--- Dependencies: 234
+-- TOC entry 3532 (class 0 OID 16390)
+-- Dependencies: 216
 -- Data for Name: closings_cash; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -318,8 +379,8 @@ COPY agua_inmaculada.closings_cash (id_closing_cash, id_employee, date, date_sta
 
 
 --
--- TOC entry 5102 (class 0 OID 16532)
--- Dependencies: 220
+-- TOC entry 3533 (class 0 OID 16395)
+-- Dependencies: 217
 -- Data for Name: employee; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -329,8 +390,8 @@ COPY agua_inmaculada.employee (id_employee, id_status, name, name2, lastname, la
 
 
 --
--- TOC entry 5104 (class 0 OID 16547)
--- Dependencies: 222
+-- TOC entry 3534 (class 0 OID 16400)
+-- Dependencies: 218
 -- Data for Name: employee-sampling_log; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -339,8 +400,8 @@ COPY agua_inmaculada."employee-sampling_log" (id_sampling_log, id_employee) FROM
 
 
 --
--- TOC entry 5105 (class 0 OID 16551)
--- Dependencies: 223
+-- TOC entry 3535 (class 0 OID 16403)
+-- Dependencies: 219
 -- Data for Name: employee_address; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -349,8 +410,8 @@ COPY agua_inmaculada.employee_address (id_employee, street, zip, int_number, ext
 
 
 --
--- TOC entry 5106 (class 0 OID 16559)
--- Dependencies: 224
+-- TOC entry 3536 (class 0 OID 16408)
+-- Dependencies: 220
 -- Data for Name: employee_contact; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -359,19 +420,20 @@ COPY agua_inmaculada.employee_contact (id_employee, cellphone, telephone, email)
 
 
 --
--- TOC entry 5103 (class 0 OID 16542)
+-- TOC entry 3537 (class 0 OID 16413)
 -- Dependencies: 221
 -- Data for Name: employee_rol; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
 COPY agua_inmaculada.employee_rol (id_employee, id_rol) FROM stdin;
 0	0
+0	0
 \.
 
 
 --
--- TOC entry 5115 (class 0 OID 16727)
--- Dependencies: 233
+-- TOC entry 3538 (class 0 OID 16416)
+-- Dependencies: 222
 -- Data for Name: expenditures; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -380,8 +442,8 @@ COPY agua_inmaculada.expenditures (id_expenditures, id_employee, date, amount, r
 
 
 --
--- TOC entry 5107 (class 0 OID 16564)
--- Dependencies: 225
+-- TOC entry 3539 (class 0 OID 16421)
+-- Dependencies: 223
 -- Data for Name: log; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -390,12 +452,15 @@ COPY agua_inmaculada.log (id_login, username, id_status, id_rol, date_modificati
 0	admin	0	0	2026-10-27	3
 0	admin	0	0	2026-10-27	5
 0	admin	0	0	2026-10-27	6
+0	admin	0	0	2026-11-18	7
+0	admin	0	0	2026-11-18	8
+0	admin	0	0	2026-11-18	9
 \.
 
 
 --
--- TOC entry 5108 (class 0 OID 16574)
--- Dependencies: 226
+-- TOC entry 3541 (class 0 OID 16427)
+-- Dependencies: 225
 -- Data for Name: logeo; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -405,18 +470,20 @@ COPY agua_inmaculada.logeo (id_login, id_status, id_employee, username, password
 
 
 --
--- TOC entry 5109 (class 0 OID 16583)
--- Dependencies: 227
+-- TOC entry 3542 (class 0 OID 16432)
+-- Dependencies: 226
 -- Data for Name: parameter_measurement; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
 COPY agua_inmaculada.parameter_measurement (id_measurement, id_sampling_log, chlorine, ph, hardness, sst, temperature) FROM stdin;
+1	1	2	\N	\N	\N	\N
+2	2	2	5	<25	\N	\N
 \.
 
 
 --
--- TOC entry 5110 (class 0 OID 16593)
--- Dependencies: 228
+-- TOC entry 3543 (class 0 OID 16435)
+-- Dependencies: 227
 -- Data for Name: rol; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -426,37 +493,44 @@ COPY agua_inmaculada.rol (id_rol, employee, admin) FROM stdin;
 
 
 --
--- TOC entry 5111 (class 0 OID 16599)
--- Dependencies: 229
+-- TOC entry 3544 (class 0 OID 16438)
+-- Dependencies: 228
 -- Data for Name: sampling_log; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
-COPY agua_inmaculada.sampling_log (id_sampling_log, id_employee) FROM stdin;
+COPY agua_inmaculada.sampling_log (id_sampling_log, id_employee, date_time, id_sampling_point) FROM stdin;
+1	0	2026-11-18 12:49:00	1
+2	0	2026-11-18 12:49:00	3
 \.
 
 
 --
--- TOC entry 5112 (class 0 OID 16604)
--- Dependencies: 230
+-- TOC entry 3545 (class 0 OID 16441)
+-- Dependencies: 229
 -- Data for Name: sampling_point; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
-COPY agua_inmaculada.sampling_point (id_sampling_point, id_measurement, name) FROM stdin;
+COPY agua_inmaculada.sampling_point (id_sampling_point, name, clave) FROM stdin;
+1	Agua cruda	CRU
+2	Filtro carbón activado	FCA
+3	Intercambiador	INT
+4	Agua purificada	PUR
 \.
 
 
 --
--- TOC entry 5114 (class 0 OID 16710)
--- Dependencies: 232
+-- TOC entry 3546 (class 0 OID 16446)
+-- Dependencies: 230
 -- Data for Name: sells; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
 
 COPY agua_inmaculada.sells (id_sell, id_employee, date, type, amount) FROM stdin;
+1	0	2026-11-18	Ventana	180
 \.
 
 
 --
--- TOC entry 5113 (class 0 OID 16612)
+-- TOC entry 3547 (class 0 OID 16451)
 -- Dependencies: 231
 -- Data for Name: status; Type: TABLE DATA; Schema: agua_inmaculada; Owner: postgres
 --
@@ -467,16 +541,52 @@ COPY agua_inmaculada.status (id_status, active, inactive) FROM stdin;
 
 
 --
--- TOC entry 5126 (class 0 OID 0)
--- Dependencies: 235
+-- TOC entry 3560 (class 0 OID 0)
+-- Dependencies: 224
 -- Name: log_id_log_seq; Type: SEQUENCE SET; Schema: agua_inmaculada; Owner: postgres
 --
 
-SELECT pg_catalog.setval('agua_inmaculada.log_id_log_seq', 6, true);
+SELECT pg_catalog.setval('agua_inmaculada.log_id_log_seq', 9, true);
 
 
 --
--- TOC entry 4938 (class 2606 OID 16756)
+-- TOC entry 3561 (class 0 OID 0)
+-- Dependencies: 235
+-- Name: parameter_measurement_id_measurement_seq; Type: SEQUENCE SET; Schema: agua_inmaculada; Owner: postgres
+--
+
+SELECT pg_catalog.setval('agua_inmaculada.parameter_measurement_id_measurement_seq', 2, true);
+
+
+--
+-- TOC entry 3562 (class 0 OID 0)
+-- Dependencies: 234
+-- Name: sampling_log_id_sampling_log_seq; Type: SEQUENCE SET; Schema: agua_inmaculada; Owner: postgres
+--
+
+SELECT pg_catalog.setval('agua_inmaculada.sampling_log_id_sampling_log_seq', 2, true);
+
+
+--
+-- TOC entry 3563 (class 0 OID 0)
+-- Dependencies: 233
+-- Name: sampling_point_id_sampling_point_seq; Type: SEQUENCE SET; Schema: agua_inmaculada; Owner: postgres
+--
+
+SELECT pg_catalog.setval('agua_inmaculada.sampling_point_id_sampling_point_seq', 4, true);
+
+
+--
+-- TOC entry 3564 (class 0 OID 0)
+-- Dependencies: 232
+-- Name: sells_id_sell_seq; Type: SEQUENCE SET; Schema: agua_inmaculada; Owner: postgres
+--
+
+SELECT pg_catalog.setval('agua_inmaculada.sells_id_sell_seq', 1, true);
+
+
+--
+-- TOC entry 3347 (class 2606 OID 16455)
 -- Name: closings_cash closings_cash_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -485,7 +595,7 @@ ALTER TABLE ONLY agua_inmaculada.closings_cash
 
 
 --
--- TOC entry 4918 (class 2606 OID 16619)
+-- TOC entry 3353 (class 2606 OID 16457)
 -- Name: employee_contact employee_contact_unique; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -494,7 +604,7 @@ ALTER TABLE ONLY agua_inmaculada.employee_contact
 
 
 --
--- TOC entry 4914 (class 2606 OID 16621)
+-- TOC entry 3349 (class 2606 OID 16459)
 -- Name: employee employee_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -503,7 +613,7 @@ ALTER TABLE ONLY agua_inmaculada.employee
 
 
 --
--- TOC entry 4916 (class 2606 OID 16623)
+-- TOC entry 3351 (class 2606 OID 16461)
 -- Name: employee-sampling_log employee_sampling_log_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -512,7 +622,7 @@ ALTER TABLE ONLY agua_inmaculada."employee-sampling_log"
 
 
 --
--- TOC entry 4936 (class 2606 OID 16738)
+-- TOC entry 3355 (class 2606 OID 16463)
 -- Name: expenditures expenditures_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -521,7 +631,7 @@ ALTER TABLE ONLY agua_inmaculada.expenditures
 
 
 --
--- TOC entry 4920 (class 2606 OID 24631)
+-- TOC entry 3357 (class 2606 OID 16465)
 -- Name: log log_pkey; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -530,7 +640,7 @@ ALTER TABLE ONLY agua_inmaculada.log
 
 
 --
--- TOC entry 4922 (class 2606 OID 16629)
+-- TOC entry 3359 (class 2606 OID 16467)
 -- Name: logeo logeo_unique; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -539,7 +649,7 @@ ALTER TABLE ONLY agua_inmaculada.logeo
 
 
 --
--- TOC entry 4924 (class 2606 OID 16631)
+-- TOC entry 3361 (class 2606 OID 16469)
 -- Name: parameter_measurement parameter_measurement_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -548,7 +658,7 @@ ALTER TABLE ONLY agua_inmaculada.parameter_measurement
 
 
 --
--- TOC entry 4926 (class 2606 OID 16633)
+-- TOC entry 3363 (class 2606 OID 16471)
 -- Name: rol rol_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -557,7 +667,7 @@ ALTER TABLE ONLY agua_inmaculada.rol
 
 
 --
--- TOC entry 4928 (class 2606 OID 16635)
+-- TOC entry 3365 (class 2606 OID 16473)
 -- Name: sampling_log sampling_log_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -566,7 +676,16 @@ ALTER TABLE ONLY agua_inmaculada.sampling_log
 
 
 --
--- TOC entry 4930 (class 2606 OID 16637)
+-- TOC entry 3367 (class 2606 OID 16565)
+-- Name: sampling_point sampling_point_clave_key; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
+--
+
+ALTER TABLE ONLY agua_inmaculada.sampling_point
+    ADD CONSTRAINT sampling_point_clave_key UNIQUE (clave);
+
+
+--
+-- TOC entry 3369 (class 2606 OID 16475)
 -- Name: sampling_point sampling_point_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -575,7 +694,7 @@ ALTER TABLE ONLY agua_inmaculada.sampling_point
 
 
 --
--- TOC entry 4934 (class 2606 OID 16721)
+-- TOC entry 3371 (class 2606 OID 16477)
 -- Name: sells sells_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -584,7 +703,7 @@ ALTER TABLE ONLY agua_inmaculada.sells
 
 
 --
--- TOC entry 4932 (class 2606 OID 16639)
+-- TOC entry 3373 (class 2606 OID 16479)
 -- Name: status status_pk; Type: CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -593,7 +712,7 @@ ALTER TABLE ONLY agua_inmaculada.status
 
 
 --
--- TOC entry 4954 (class 2606 OID 16757)
+-- TOC entry 3374 (class 2606 OID 16480)
 -- Name: closings_cash closings_cash_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -602,7 +721,7 @@ ALTER TABLE ONLY agua_inmaculada.closings_cash
 
 
 --
--- TOC entry 4943 (class 2606 OID 16640)
+-- TOC entry 3377 (class 2606 OID 16485)
 -- Name: employee_address employee_address_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -611,7 +730,7 @@ ALTER TABLE ONLY agua_inmaculada.employee_address
 
 
 --
--- TOC entry 4944 (class 2606 OID 16645)
+-- TOC entry 3378 (class 2606 OID 16490)
 -- Name: employee_contact employee_contact_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -620,7 +739,7 @@ ALTER TABLE ONLY agua_inmaculada.employee_contact
 
 
 --
--- TOC entry 4940 (class 2606 OID 16650)
+-- TOC entry 3379 (class 2606 OID 16495)
 -- Name: employee_rol employee_rol_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -629,7 +748,7 @@ ALTER TABLE ONLY agua_inmaculada.employee_rol
 
 
 --
--- TOC entry 4941 (class 2606 OID 16655)
+-- TOC entry 3380 (class 2606 OID 16500)
 -- Name: employee_rol employee_rol_rol_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -638,7 +757,7 @@ ALTER TABLE ONLY agua_inmaculada.employee_rol
 
 
 --
--- TOC entry 4942 (class 2606 OID 16660)
+-- TOC entry 3376 (class 2606 OID 16505)
 -- Name: employee-sampling_log employee_sampling_log_sampling_log_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -647,7 +766,7 @@ ALTER TABLE ONLY agua_inmaculada."employee-sampling_log"
 
 
 --
--- TOC entry 4939 (class 2606 OID 16665)
+-- TOC entry 3375 (class 2606 OID 16510)
 -- Name: employee employee_status_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -656,7 +775,7 @@ ALTER TABLE ONLY agua_inmaculada.employee
 
 
 --
--- TOC entry 4953 (class 2606 OID 16739)
+-- TOC entry 3381 (class 2606 OID 16515)
 -- Name: expenditures expenditures_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -665,7 +784,7 @@ ALTER TABLE ONLY agua_inmaculada.expenditures
 
 
 --
--- TOC entry 4945 (class 2606 OID 16670)
+-- TOC entry 3382 (class 2606 OID 16520)
 -- Name: log log_rol_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -674,7 +793,7 @@ ALTER TABLE ONLY agua_inmaculada.log
 
 
 --
--- TOC entry 4946 (class 2606 OID 16675)
+-- TOC entry 3383 (class 2606 OID 16525)
 -- Name: log log_status_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -683,7 +802,7 @@ ALTER TABLE ONLY agua_inmaculada.log
 
 
 --
--- TOC entry 4947 (class 2606 OID 16680)
+-- TOC entry 3384 (class 2606 OID 16530)
 -- Name: logeo logeo_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -692,7 +811,7 @@ ALTER TABLE ONLY agua_inmaculada.logeo
 
 
 --
--- TOC entry 4948 (class 2606 OID 16690)
+-- TOC entry 3385 (class 2606 OID 16535)
 -- Name: logeo logeo_status_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -701,7 +820,7 @@ ALTER TABLE ONLY agua_inmaculada.logeo
 
 
 --
--- TOC entry 4949 (class 2606 OID 16695)
+-- TOC entry 3386 (class 2606 OID 16540)
 -- Name: parameter_measurement parameter_measurement_sampling_log_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -710,7 +829,7 @@ ALTER TABLE ONLY agua_inmaculada.parameter_measurement
 
 
 --
--- TOC entry 4950 (class 2606 OID 16700)
+-- TOC entry 3387 (class 2606 OID 16545)
 -- Name: sampling_log sampling_log_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -719,16 +838,7 @@ ALTER TABLE ONLY agua_inmaculada.sampling_log
 
 
 --
--- TOC entry 4951 (class 2606 OID 16705)
--- Name: sampling_point sampling_point_parameter_measurement_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
---
-
-ALTER TABLE ONLY agua_inmaculada.sampling_point
-    ADD CONSTRAINT sampling_point_parameter_measurement_fk FOREIGN KEY (id_measurement) REFERENCES agua_inmaculada.parameter_measurement(id_measurement);
-
-
---
--- TOC entry 4952 (class 2606 OID 16722)
+-- TOC entry 3388 (class 2606 OID 16555)
 -- Name: sells sells_employee_fk; Type: FK CONSTRAINT; Schema: agua_inmaculada; Owner: postgres
 --
 
@@ -736,11 +846,11 @@ ALTER TABLE ONLY agua_inmaculada.sells
     ADD CONSTRAINT sells_employee_fk FOREIGN KEY (id_employee) REFERENCES agua_inmaculada.employee(id_employee);
 
 
--- Completed on 2026-10-29 11:08:05
+-- Completed on 2026-11-18 12:53:54 CST
 
 --
 -- PostgreSQL database dump complete
 --
 
-\unrestrict kK55nWewIsZkL1GcL83ZzbJSVdcMHlxpNjAcG1TkOiLtNC2agpIc6MijDvO48JJ
+\unrestrict TZT4u2DzKRBDCrrZBZ9aETbWQhugMRzg0EVimZOlIMmo1qDdqc0vZxchdFeNJZ1
 
