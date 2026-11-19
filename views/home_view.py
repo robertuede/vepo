@@ -7,7 +7,7 @@ from models.ingreso_model import IngresoModel
 from tkcalendar import DateEntry
 from models.parametros_model import ParametrosModel
 import re
-from views.admin_view import Admin
+from views.admin_view import AdminView
 
 
 class DashboardVentana:
@@ -145,7 +145,7 @@ class DashboardVentana:
             cursor="hand2" if self.es_admin else "arrow",
             activebackground="#333333" if self.es_admin else "#1e1e1e",
             activeforeground="white" if self.es_admin else "#666666",
-            command=self.abrir_administrar_usuarios,
+            command=self.abrir_admin,
         )
         btn_admin_user.pack(fill="x")
 
@@ -212,22 +212,15 @@ class DashboardVentana:
         if self.sidebar_visible:
             self.toggle_sidebar()
 
-    def abrir_administrar_usuarios(self):
+    def abrir_admin(self):
         if not self.es_admin:
-            messagebox.showwarning(
+            messagebox.showerror(
                 "Acceso Denegado",
                 "No tienes permisos para acceder a esta sección.",
             )
-            return
-
-        if self.sidebar_visible:
-            self.toggle_sidebar()
-
-        # Cerrar la ventana actual y abrir la ventana de administración
-        self.root.destroy()
-        root_admin = tk.Tk()
-        Admin(root_admin, self.nombre_usuario)
-        root_admin.mainloop()
+            return 
+        self.root.withdraw()                      # oculta el home
+        AdminView(self.root, self.id_employee)    # abre admin_view
 
     def abrir_cambiar_contrasena_modal(self):
         if self.sidebar_visible:
