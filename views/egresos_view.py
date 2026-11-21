@@ -1,0 +1,3 @@
+
+class EgresosView():
+    pass
