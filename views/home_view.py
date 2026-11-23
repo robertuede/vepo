@@ -179,7 +179,7 @@ class DashboardVentana:
         if tipo == "ingresos":
             vista = IngresosView(self.content_area, self.nombre_usuario, self.id_employee)
         elif tipo == "egresos":
-            vista = EgresosView(self.content_area)
+            vista = EgresosView(self.content_area, self.nombre_usuario, self.id_employee)
         elif tipo == "parametros":
             vista = ParametrosView(self.content_area, self.id_employee)
         else:
