@@ -1,7 +1,7 @@
 from datetime import datetime
 from models.ingreso_model import IngresoModel
 from datetime import datetime, date
-
+import calendar
 
 class IngresoController:
 
@@ -93,3 +93,43 @@ class IngresoController:
                 continue
 
         return False, None, f"Formato de fecha no reconocido: {fecha}"
+    @staticmethod
+    def calcular_corte_quincenal(anio, mes, quincena):
+        """
+        quincena: 1 (días 1..15) o 2 (días 16..último día del mes).
+        Retorna un dict con etiqueta, total, desglose por tipo y filas.
+        """
+        ultimo_dia = calendar.monthrange(anio, mes)[1]
+        if quincena == 1:
+            f_inicio = date(anio, mes, 1)
+            f_fin = date(anio, mes, 15)
+            etiqueta = f"1.ª Quincena ({f_inicio.strftime('%d/%m/%Y')} - {f_fin.strftime('%d/%m/%Y')})"
+        else:
+            f_inicio = date(anio, mes, 16)
+            f_fin = date(anio, mes, ultimo_dia)
+            etiqueta = f"2.ª Quincena ({f_inicio.strftime('%d/%m/%Y')} - {f_fin.strftime('%d/%m/%Y')})"
+
+        filas = IngresoModel.obtener_por_rango_fechas(
+            f_inicio.strftime("%Y-%m-%d"),
+            f_fin.strftime("%Y-%m-%d"),
+        )
+
+        totales_tipo = {"Ventana": 0.0, "Ruta": 0.0, "Garrafones": 0.0}
+        total_general = 0.0
+
+        for _id_sell, _id_emp, _fecha, tipo, monto in filas:
+            valor = float(monto or 0)
+            total_general += valor
+            tipo_str = str(tipo or "")
+            if tipo_str in totales_tipo:
+                totales_tipo[tipo_str] += valor
+            else:
+                totales_tipo[tipo_str] = totales_tipo.get(tipo_str, 0.0) + valor
+
+        return {
+            "etiqueta": etiqueta,
+            "total": total_general,
+            "por_tipo": totales_tipo,
+            "cantidad_registros": len(filas),
+        }
+    

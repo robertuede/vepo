@@ -3,7 +3,7 @@ from tkinter import ttk, messagebox
 from tkcalendar import DateEntry
 from models.ingreso_model import IngresoModel
 from controllers.ingreso_controller import IngresoController
-
+from views.corte_quincenal_view import CorteQuincenalView
 class IngresosView(tk.Frame):
     def __init__(
         self,
@@ -225,7 +225,34 @@ class IngresosView(tk.Frame):
         ).pack(side="left")
 
         self.refresh_table_ingresos()
+        frame_acciones_tabla = tk.Frame(self, bg="#2b2b2b")
+        frame_acciones_tabla.pack(anchor="w", padx=20, pady=(25, 10))
 
+        self.btn_historial = tk.Button(
+            frame_acciones_tabla,
+            text="Ver historial ▼",
+            font=("Helvetica", 11, "bold"),
+            bg="#3b3b3b",
+            fg="white",
+            cursor="hand2",
+            padx=15,
+            pady=4,
+            command=self.alternar_historial_ingresos,
+        )
+        self.btn_historial.pack(side="left", padx=(0, 10))
+
+        self.btn_corte_quincenal = tk.Button(
+            frame_acciones_tabla,
+            text="Corte quincenal",
+            font=("Helvetica", 11, "bold"),
+            bg="#1f5f8b",
+            fg="white",
+            cursor="hand2",
+            padx=15,
+            pady=4,
+            command=self.abrir_ventana_corte_quincenal,
+        )
+        self.btn_corte_quincenal.pack(side="left")
     def alternar_historial_ingresos(self):
         if self.historial_visible:
             self.frame_historial.pack_forget()
@@ -324,3 +351,5 @@ class IngresosView(tk.Frame):
         self.id_sell_editando = None
         self.entrada_cantidad.delete(0, tk.END)
         self.btn_registrar_ingreso.config(text="Registrar")
+    def abrir_ventana_corte_quincenal(self):
+        CorteQuincenalView(self)

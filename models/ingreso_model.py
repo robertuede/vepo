@@ -112,3 +112,26 @@ class IngresoModel:
             return False
         finally:
             conexion.close()
+    @staticmethod
+    def obtener_por_rango_fechas(fecha_inicio, fecha_fin):
+        conexion = crear_conexion()
+        if conexion is None:
+            return False
+        try:
+            with conexion:
+                with conexion.cursor() as cursor:
+                    cursor.execute(
+                        """
+                        SELECT id_sell, id_employee, date, type, amount
+                        FROM agua_inmaculada.sells
+                        WHERE date BETWEEN %s AND %s
+                        ORDER BY date ASC, id_sell ASC;
+                        """,
+                        (fecha_inicio, fecha_fin),
+                    )
+                    return cursor.fetchall()
+        except Exception as error:
+            print(f"Error en base de datos al consultar corte quincenal: {error}")
+            return False
+        finally:
+            conexion.close()
