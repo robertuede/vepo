@@ -228,19 +228,6 @@ class IngresosView(tk.Frame):
         frame_acciones_tabla = tk.Frame(self, bg="#2b2b2b")
         frame_acciones_tabla.pack(anchor="w", padx=20, pady=(25, 10))
 
-        self.btn_historial = tk.Button(
-            frame_acciones_tabla,
-            text="Ver historial ▼",
-            font=("Helvetica", 11, "bold"),
-            bg="#3b3b3b",
-            fg="white",
-            cursor="hand2",
-            padx=15,
-            pady=4,
-            command=self.alternar_historial_ingresos,
-        )
-        self.btn_historial.pack(side="left", padx=(0, 10))
-
         self.btn_corte_quincenal = tk.Button(
             frame_acciones_tabla,
             text="Corte quincenal",
@@ -353,3 +340,9 @@ class IngresosView(tk.Frame):
         self.btn_registrar_ingreso.config(text="Registrar")
     def abrir_ventana_corte_quincenal(self):
         CorteQuincenalView(self)
+    def abrir_ventana_corte_quincenal(self):
+        CorteQuincenalView(
+            self,
+            id_employee=self.id_employee,
+            nombre_usuario=self.nombre_usuario,
+        )

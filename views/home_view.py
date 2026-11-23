@@ -7,6 +7,7 @@ from views.ingresos_view import IngresosView
 from views.egresos_view import EgresosView
 from views.parametros_view import ParametrosView
 from views.cambiar_pass_view import CambiarPassView
+from views.exportar_db_view import ExportarDBView
 
 
 class DashboardVentana:
@@ -123,6 +124,22 @@ class DashboardVentana:
 
         tk.Button(
             self.sidebar,
+            text="💾  Exportar Base de Datos",
+            font=("Helvetica", 10),
+            bg="#1e1e1e",
+            fg="white",
+            bd=0,
+            anchor="w",
+            padx=15,
+            pady=10,
+            cursor="hand2",
+            activebackground="#333333",
+            activeforeground="white",
+            command=self.abrir_exportar_db,
+        ).pack(fill="x")
+
+        tk.Button(
+            self.sidebar,
             text="🚪  Cerrar Sesión",
             font=("Helvetica", 10, "bold"),
             bg="#1e1e1e",
@@ -162,6 +179,10 @@ class DashboardVentana:
     def abrir_cambiar_contrasena(self):
         self.cerrar_sidebar_si_click_fuera()
         CambiarPassView(self.root, self.nombre_usuario)
+
+    def abrir_exportar_db(self):
+        self.cerrar_sidebar_si_click_fuera()
+        ExportarDBView(self.root)
 
     def cerrar_sesion(self):
         if messagebox.askyesno("Cerrar Sesión", "¿Estás seguro de que deseas cerrar la sesión?"):

@@ -1,21 +1,29 @@
 from datetime import date
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk, filedialog, messagebox
 from controllers.ingreso_controller import IngresoController
-
+from controllers.corte_quincenal_pdf_controller import CorteQuincenalPDFController
+from views.cortes_registrados_view import CortesRegistradosView
+from controllers.corte_quincenal_controller import CorteQuincenalController
 
 class CorteQuincenalView(tk.Toplevel):
-    def __init__(self, parent):
+    def __init__(self, parent, id_employee=None, nombre_usuario=None):
         super().__init__(parent)
         self.title("Corte Quincenal de Ingresos - VEPO")
-        self.geometry("430x310")
+        self.geometry("450x325")
         self.configure(bg="#2b2b2b")
         self.transient(parent.winfo_toplevel())
         self.grab_set()
+        self.id_employee = id_employee
+        self.nombre_usuario = nombre_usuario
+
+        self.ultimo_corte = None
+        self.ultimo_mes = None
+        self.ultimo_anio = None
+        self.ultima_quincena = None
 
         self._construir_ui()
         self._calcular_corte()
-
     def _construir_ui(self):
         hoy = date.today()
         quincena_default = (
@@ -93,8 +101,23 @@ class CorteQuincenalView(tk.Toplevel):
             pady=12,
         ).pack(fill="both", expand=True, padx=20, pady=12)
 
+        acciones = tk.Frame(self, bg="#2b2b2b")
+        acciones.pack(anchor="e", padx=20, pady=(0, 15))
+
         tk.Button(
-            self,
+            acciones,
+            text="Exportar PDF",
+            font=("Helvetica", 10, "bold"),
+            bg="#2e7d32",
+            fg="white",
+            cursor="hand2",
+            padx=14,
+            pady=4,
+            command=self._exportar_pdf,
+        ).pack(side="left", padx=(0, 10))
+
+        tk.Button(
+            acciones,
             text="Calcular corte",
             font=("Helvetica", 10, "bold"),
             bg="#245f8a",
@@ -103,8 +126,31 @@ class CorteQuincenalView(tk.Toplevel):
             padx=14,
             pady=4,
             command=self._calcular_corte,
-        ).pack(anchor="e", padx=20, pady=(0, 15))
+        ).pack(side="left")
+    # En el frame `acciones` de _construir_ui():
+        tk.Button(
+            acciones,
+            text="Ver cortes guardados",
+            font=("Helvetica", 10, "bold"),
+            bg="#3b3b3b",
+            fg="white",
+            cursor="hand2",
+            padx=12,
+            pady=4,
+            command=self._ver_cortes_guardados,
+        ).pack(side="left", padx=(0, 10))
 
+        tk.Button(
+            acciones,
+            text="Guardar corte",
+            font=("Helvetica", 10, "bold"),
+            bg="#1f5f8b",
+            fg="white",
+            cursor="hand2",
+            padx=12,
+            pady=4,
+            command=self._guardar_corte,
+        ).pack(side="left", padx=(0, 10))
     def _calcular_corte(self):
         try:
             mes_val = int(self.mes_var.get())
@@ -121,6 +167,11 @@ class CorteQuincenalView(tk.Toplevel):
         datos = IngresoController.calcular_corte_quincenal(anio_val, mes_val, num_q)
         pt = datos["por_tipo"]
 
+        self.ultimo_corte = datos
+        self.ultimo_mes = mes_val
+        self.ultimo_anio = anio_val
+        self.ultima_quincena = num_q
+
         self.resumen_var.set(
             f"{datos['etiqueta']}\n"
             f"Registros: {datos['cantidad_registros']}\n"
@@ -131,3 +182,49 @@ class CorteQuincenalView(tk.Toplevel):
             f"-----------------------------\n"
             f"TOTAL CORTE: ${datos['total']:,.2f}"
         )
+
+    def _exportar_pdf(self):
+        if self.ultimo_corte is None:
+            self._calcular_corte()
+            if self.ultimo_corte is None:
+                return
+
+        nombre_sugerido = (
+            f"CORTE{self.ultimo_anio}/{self.ultimo_mes:02d}_Q{self.ultima_quincena}.pdf"
+        )
+        ruta = filedialog.asksaveasfilename(
+            parent=self,
+            title="Guardar corte quincenal en PDF",
+            initialfile=nombre_sugerido,
+            defaultextension=".pdf",
+            filetypes=[("Archivos PDF (*.pdf)", "*.pdf"), ("Todos los archivos", "*.*")],
+        )
+        if not ruta:
+            return
+
+        ok, mensaje = CorteQuincenalPDFController.exportar_corte_pdf(
+            ruta, self.ultimo_corte
+        )
+        if ok:
+            messagebox.showinfo("PDF generado", mensaje, parent=self)
+        else:
+            messagebox.showerror("Error al exportar PDF", mensaje, parent=self)
+    # Métodos en CorteQuincenalView:
+    def _guardar_corte(self):
+        if self.ultimo_corte is None:
+            self._calcular_corte()
+            if self.ultimo_corte is None:
+                return
+
+        ok, mensaje = CorteQuincenalController.guardar_corte(
+            self.ultimo_corte,
+            id_employee=self.id_employee,
+            nombre_usuario=self.nombre_usuario,
+        )
+        if ok:
+            messagebox.showinfo("Corte guardado", mensaje, parent=self)
+        else:
+            messagebox.showerror("Error al guardar", mensaje, parent=self)
+
+    def _ver_cortes_guardados(self):
+        CortesRegistradosView(self)
