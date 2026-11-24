@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import messagebox
 from tkcalendar import DateEntry
 from controllers.egreso_controller import EgresoController
 
@@ -19,7 +19,10 @@ class EgresosView(tk.Frame):
 
         self.historial_visible = False
         self.id_egreso_editando = None
+        self.id_egreso_seleccionado = None
         self.egresos = {}
+        self._filas_ui = {}
+        self._labels_razon = []
 
         self._construir_ui()
 
@@ -79,7 +82,7 @@ class EgresosView(tk.Frame):
         self.entrada_razon = tk.Entry(
             frame_razon,
             font=("Helvetica", 11),
-            width=24,
+            width=36,
             bg="#3b3b3b",
             fg="white",
             insertbackground="white",
@@ -129,7 +132,7 @@ class EgresosView(tk.Frame):
         )
         self.btn_registrar_egreso.pack()
 
-        # TABLA DE HISTORIAL DE EGRESOS
+        # HISTORIAL DE EGRESOS AUTOAJUSTABLE
         self.btn_historial = tk.Button(
             self,
             text="Ver historial ▼",
@@ -141,52 +144,34 @@ class EgresosView(tk.Frame):
             pady=4,
             command=self.alternar_historial_egresos,
         )
-        self.btn_historial.pack(anchor="w", padx=20, pady=(25, 10))
+        self.btn_historial.pack(anchor="w", padx=20, pady=(20, 10))
 
         self.frame_historial = tk.Frame(self, bg="#2b2b2b")
 
-        tabla_frame = tk.Frame(self.frame_historial, bg="#2b2b2b")
-        tabla_frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        contenedor_scroll = tk.Frame(self.frame_historial, bg="#2b2b2b")
+        contenedor_scroll.pack(fill="both", expand=True, padx=20, pady=(0, 10))
 
-        style = ttk.Style()
-        style.theme_use("clam")
-        style.configure(
-            "Treeview",
-            background="#3b3b3b",
-            foreground="white",
-            fieldbackground="#3b3b3b",
-            rowheight=25,
+        self.canvas_historial = tk.Canvas(
+            contenedor_scroll,
+            bg="#242424",
+            highlightthickness=1,
+            highlightbackground="#444444",
         )
-        style.configure(
-            "Treeview.Heading",
-            background="#1e1e1e",
-            foreground="white",
-            font=("Helvetica", 10, "bold"),
+        scrollbar_y = tk.Scrollbar(
+            contenedor_scroll, orient="vertical", command=self.canvas_historial.yview
         )
-        style.map("Treeview", background=[("selected", "#245f8a")])
+        self.canvas_historial.configure(yscrollcommand=scrollbar_y.set)
 
-        columnas = ("id_employee", "fecha", "razon", "cantidad")
-        self.tree_egresos = ttk.Treeview(
-            tabla_frame, columns=columnas, show="headings", height=8
+        scrollbar_y.pack(side="right", fill="y")
+        self.canvas_historial.pack(side="left", fill="both", expand=True)
+
+        self.inner_historial = tk.Frame(self.canvas_historial, bg="#242424")
+        self._canvas_window_id = self.canvas_historial.create_window(
+            (0, 0), window=self.inner_historial, anchor="nw"
         )
 
-        self.tree_egresos.heading("id_employee", text="ID Empleado")
-        self.tree_egresos.heading("fecha", text="Fecha")
-        self.tree_egresos.heading("razon", text="Razón")
-        self.tree_egresos.heading("cantidad", text="Cantidad")
-
-        self.tree_egresos.column("id_employee", anchor="center", width=110)
-        self.tree_egresos.column("fecha", anchor="center", width=140)
-        self.tree_egresos.column("razon", anchor="w", width=240)
-        self.tree_egresos.column("cantidad", anchor="center", width=130)
-
-        scrollbar = ttk.Scrollbar(
-            tabla_frame, orient="vertical", command=self.tree_egresos.yview
-        )
-        self.tree_egresos.configure(yscroll=scrollbar.set)
-
-        self.tree_egresos.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
+        self.inner_historial.bind("<Configure>", self._actualizar_scroll_region)
+        self.canvas_historial.bind("<Configure>", self._ajustar_ancho_filas)
 
         frame_botones = tk.Frame(self.frame_historial, bg="#2b2b2b")
         frame_botones.pack(anchor="w", padx=20, pady=(0, 15))
@@ -221,6 +206,34 @@ class EgresosView(tk.Frame):
 
         self.refresh_table_egresos()
 
+    def _actualizar_scroll_region(self, _event=None):
+        self.canvas_historial.configure(scrollregion=self.canvas_historial.bbox("all"))
+
+    def _ajustar_ancho_filas(self, event):
+        ancho_canvas = max(event.width - 4, 300)
+        self.canvas_historial.itemconfigure(self._canvas_window_id, width=ancho_canvas)
+
+        # Dejamos ~260 px para ID Empleado, Fecha y Cantidad
+        wrap_razon = max(ancho_canvas - 280, 180)
+        for lbl in self._labels_razon:
+            if lbl.winfo_exists():
+                lbl.configure(wraplength=wrap_razon)
+
+    def _seleccionar_fila(self, iid):
+        self.id_egreso_seleccionado = iid
+        for key, fila_frame in self._filas_ui.items():
+            bg_color = "#245f8a" if key == iid else "#3b3b3b"
+            if fila_frame.winfo_exists():
+                self._pintar_fila(fila_frame, bg_color)
+
+    def _pintar_fila(self, widget, bg_color):
+        try:
+            widget.configure(bg=bg_color)
+        except tk.TclError:
+            pass
+        for hijo in widget.winfo_children():
+            self._pintar_fila(hijo, bg_color)
+
     def alternar_historial_egresos(self):
         if self.historial_visible:
             self.frame_historial.pack_forget()
@@ -230,33 +243,104 @@ class EgresosView(tk.Frame):
             self.frame_historial.pack(fill="both", expand=True)
             self.btn_historial.config(text="Ocultar historial ▲")
             self.historial_visible = True
+            self.update_idletasks()
+            self._ajustar_ancho_filas(
+                type("Evt", (), {"width": self.canvas_historial.winfo_width()})()
+            )
 
     def refresh_table_egresos(self):
-        for row in self.tree_egresos.get_children():
-            self.tree_egresos.delete(row)
+        for hijo in self.inner_historial.winfo_children():
+            hijo.destroy()
         self.egresos = {}
+        self._filas_ui = {}
+        self._labels_razon = []
+        self.id_egreso_seleccionado = None
 
         egresos = EgresoController.listar_egresos()
 
-        if egresos:
-            for id_egreso, id_employee, fecha, reason, cantidad in egresos:
-                self.egresos[str(id_egreso)] = (
-                    id_egreso,
-                    id_employee,
-                    fecha,
-                    reason,
-                    cantidad,
-                )
-                self.tree_egresos.insert(
-                    "",
-                    "end",
-                    iid=str(id_egreso),
-                    values=(id_employee, fecha, reason, cantidad),
-                )
-        else:
-            self.tree_egresos.insert(
-                "", "end", values=("No hay registros", "", "", "")
+        if not egresos:
+            tk.Label(
+                self.inner_historial,
+                text="No hay registros",
+                font=("Helvetica", 10),
+                fg="#cccccc",
+                bg="#242424",
+                pady=14,
+            ).pack(fill="x")
+            return
+
+        ancho_actual = max(self.canvas_historial.winfo_width() - 4, 600)
+        wrap_razon = max(ancho_actual - 280, 180)
+
+        for id_egreso, id_employee, fecha, reason, cantidad in egresos:
+            iid = str(id_egreso)
+            self.egresos[iid] = (id_egreso, id_employee, fecha, reason, cantidad)
+
+            fila = tk.Frame(
+                self.inner_historial,
+                bg="#3b3b3b",
+                highlightbackground="#242424",
+                highlightthickness=1,
             )
+            fila.pack(fill="x", padx=4, pady=2)
+            self._filas_ui[iid] = fila
+
+            lbl_emp = tk.Label(
+                fila,
+                text=f"Emp: {id_employee}",
+                font=("Helvetica", 10, "bold"),
+                fg="white",
+                bg="#3b3b3b",
+                width=10,
+                anchor="center",
+                padx=6,
+                pady=8,
+            )
+            lbl_emp.pack(side="left", anchor="n")
+
+            lbl_fecha = tk.Label(
+                fila,
+                text=str(fecha),
+                font=("Helvetica", 10),
+                fg="white",
+                bg="#3b3b3b",
+                width=11,
+                anchor="center",
+                padx=6,
+                pady=8,
+            )
+            lbl_fecha.pack(side="left", anchor="n")
+
+            lbl_razon = tk.Label(
+                fila,
+                text=str(reason or ""),
+                font=("Helvetica", 10),
+                fg="white",
+                bg="#3b3b3b",
+                justify="left",
+                anchor="w",
+                wraplength=wrap_razon,
+                padx=8,
+                pady=8,
+            )
+            lbl_razon.pack(side="left", fill="x", expand=True)
+            self._labels_razon.append(lbl_razon)
+
+            lbl_cant = tk.Label(
+                fila,
+                text=str(cantidad),
+                font=("Helvetica", 10, "bold"),
+                fg="white",
+                bg="#3b3b3b",
+                width=11,
+                anchor="e",
+                padx=8,
+                pady=8,
+            )
+            lbl_cant.pack(side="right", anchor="n")
+
+            for w in (fila, lbl_emp, lbl_fecha, lbl_razon, lbl_cant):
+                w.bind("<Button-1>", lambda _e, k=iid: self._seleccionar_fila(k))
 
     def accion_registrar_egreso(self):
         fecha = self.entrada_fecha.get().strip()
@@ -281,13 +365,9 @@ class EgresosView(tk.Frame):
             messagebox.showerror(titulo_error, mensaje)
 
     def iniciar_edicion_egreso(self):
-        seleccion = self.tree_egresos.selection()
-        if not seleccion:
+        iid = self.id_egreso_seleccionado
+        if not iid or iid not in self.egresos:
             messagebox.showwarning("Aviso", "Selecciona un registro para editar.")
-            return
-
-        iid = seleccion[0]
-        if iid not in self.egresos:
             return
 
         id_egreso, _id_emp, fecha, reason, cantidad = self.egresos[iid]
@@ -305,13 +385,9 @@ class EgresosView(tk.Frame):
         self.btn_registrar_egreso.config(text="Actualizar")
 
     def eliminar_egreso(self):
-        seleccion = self.tree_egresos.selection()
-        if not seleccion:
+        iid = self.id_egreso_seleccionado
+        if not iid or iid not in self.egresos:
             messagebox.showwarning("Aviso", "Selecciona un registro para eliminar.")
-            return
-
-        iid = seleccion[0]
-        if iid not in self.egresos:
             return
 
         if messagebox.askyesno("Confirmar", "¿Deseas eliminar el registro seleccionado?"):

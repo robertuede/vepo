@@ -85,6 +85,28 @@ class CorteQuincenalView(tk.Toplevel):
             state="readonly",
             width=20,
         ).grid(row=0, column=4)
+        # Dentro de _construir_ui(), debajo de `filtros`:
+        fila_fecha = tk.Frame(self, bg="#2b2b2b")
+        fila_fecha.pack(anchor="w", padx=20, pady=(6, 2))
+
+        tk.Label(
+            fila_fecha,
+            text="Fecha registro (dd/mm/aaaa):",
+            fg="white",
+            bg="#2b2b2b",
+            font=("Helvetica", 10, "bold"),
+        ).pack(side="left", padx=(0, 8))
+
+        self.fecha_registro_var = tk.StringVar(value=hoy.strftime("%d/%m/%Y"))
+        tk.Entry(
+            fila_fecha,
+            textvariable=self.fecha_registro_var,
+            width=14,
+            font=("Helvetica", 10),
+            bg="#3b3b3b",
+            fg="white",
+            insertbackground="white",
+        ).pack(side="left")
 
         self.resumen_var = tk.StringVar(
             value="Selecciona un periodo y haz clic en Calcular."
@@ -220,11 +242,11 @@ class CorteQuincenalView(tk.Toplevel):
             self.ultimo_corte,
             id_employee=self.id_employee,
             nombre_usuario=self.nombre_usuario,
+            fecha_registro=self.fecha_registro_var.get(),
         )
         if ok:
             messagebox.showinfo("Corte guardado", mensaje, parent=self)
         else:
             messagebox.showerror("Error al guardar", mensaje, parent=self)
-
     def _ver_cortes_guardados(self):
         CortesRegistradosView(self)

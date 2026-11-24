@@ -7,7 +7,7 @@ class CorteQuincenalModel:
     def guardar_corte(id_employee, fecha_corte_sql, fecha_inicio_sql, fecha_fin_sql, monto):
         conexion = crear_conexion()
         if conexion is None:
-            return False
+            return False, "No se pudo conectar a la base de datos."
         try:
             with conexion:
                 with conexion.cursor() as cursor:
@@ -19,10 +19,10 @@ class CorteQuincenalModel:
                         """,
                         (id_employee, fecha_corte_sql, fecha_inicio_sql, fecha_fin_sql, monto),
                     )
-            return True
+            return True, "Guardado correctamente."
         except Exception as error:
-            print(f"Error en base de datos al guardar corte quincenal: {error}")
-            return False
+            print(f"[SQL ERROR closings_cash]: {error}")
+            return False, str(error)
         finally:
             conexion.close()
 
