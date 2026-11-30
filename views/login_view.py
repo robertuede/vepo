@@ -1,5 +1,6 @@
 import os
 import tkinter as tk
+import customtkinter as ctk
 from tkinter import messagebox
 from PIL import Image, ImageTk
 from models.login_model import User
@@ -102,96 +103,89 @@ class LoginVentana:
         lb3_col3.pack(anchor="w", pady=(8, 0))
 
 
-        marco = tk.Frame(frame_der, bg=theme.COLOR_TARJETA,highlightbackground=theme.COLOR_BORDE, highlightthickness=2)
-        marco.place(relx=0.5, rely=0.5, anchor="center", width=340, height=380)
+        fuente_chica = ctk.CTkFont(family=theme.FUENTE, size=11, weight="bold")
+        fuente_label = ctk.CTkFont(family=theme.FUENTE, size=14, weight="bold")
+        fuente_titulo = ctk.CTkFont(family=theme.FUENTE, size=22, weight="bold")
+        fuente_entry = ctk.CTkFont(family=theme.FUENTE, size=14)
 
-        lbl_acceso= tk.Label(
-                    marco,
-                    text="ACCESO AL SISTEMA",
-                    font=(theme.FUENTE, 9, "bold"),
-                    fg= theme.COLOR_TEXTO_SUAVE,
-                    bg=theme.COLOR_TARJETA
-                )
-        lbl_acceso.pack(anchor="w", padx=30, pady=(20,0))
-       
-        lbl_titulo = tk.Label(
-            marco, text="Iniciar Sesión", bg=theme.COLOR_TARJETA, font=(theme.FUENTE, 16, "bold")
+        marco = ctk.CTkFrame(
+            frame_der,
+            width=340,
+            height=360,
+            corner_radius=16,
+            fg_color=theme.COLOR_TARJETA,
+            border_color=theme.COLOR_BORDE,
+            border_width=1,
         )
-        lbl_titulo.pack(anchor="w", padx=30,pady=(0,20))
- 
-        lbl_usuario = tk.Label(
-            marco, text="Usuario:",bg=theme.COLOR_TARJETA, font=(theme.FUENTE, 12, "bold"))
-        lbl_usuario.pack(anchor="w", padx=30, pady=(10, 5))
+        marco.place(relx=0.5, rely=0.5, anchor="center")
+        marco.pack_propagate(False)
 
-        caja_usuario = tk.Frame(marco, bg="white",
-                        highlightbackground=theme.COLOR_BORDE,
-                        highlightthickness=1)
-        caja_usuario.pack(fill="x", padx=30)
+        lbl_acceso = ctk.CTkLabel(
+            marco, text="ACCESO AL SISTEMA", font=fuente_chica,
+            text_color=theme.COLOR_TEXTO_SUAVE,
+        )
+        lbl_acceso.pack(anchor="w", padx=30, pady=(25, 0))
 
-        self.entry_usuario = tk.Entry(
-                caja_usuario,
-                font=(theme.FUENTE, 11),
-                relief="flat",
-                bd=0,
-                highlightthickness=0
-            )
-        self.entry_usuario.pack(fill="x", padx=10, ipady=10)
+        lbl_titulo = ctk.CTkLabel(
+            marco, text="Iniciar Sesión", font=fuente_titulo,
+            text_color=theme.COLOR_TEXTO,
+        )
+        lbl_titulo.pack(anchor="w", padx=30, pady=(0, 15))
 
-        lbl_pass = tk.Label(marco, text="Contraseña:",bg=theme.COLOR_TARJETA,
-                            font=(theme.FUENTE, 12,"bold"))
-        lbl_pass.pack(anchor="w", padx=30, pady=(10,5))
+        lbl_usuario = ctk.CTkLabel(
+            marco, text="Usuario", font=fuente_label,
+            text_color=theme.COLOR_TEXTO,
+        )
+        lbl_usuario.pack(anchor="w", padx=30, pady=(5, 3))
 
-        caja_pass = tk.Frame(marco, bg="white",
-                             highlightbackground=theme.COLOR_BORDE,
-                             highlightthickness=1)
+        self.entry_usuario = ctk.CTkEntry(
+            marco, height=40, corner_radius=8, font=fuente_entry,
+            fg_color=theme.COLOR_CAMPO, border_color=theme.COLOR_BORDE, border_width=1,
+            text_color=theme.COLOR_TEXTO, placeholder_text="Escribe tu usuario",
+        )
+        self.entry_usuario.pack(fill="x", padx=30)
+
+        lbl_pass = ctk.CTkLabel(
+            marco, text="Contraseña", font=fuente_label,
+            text_color=theme.COLOR_TEXTO,
+        )
+        lbl_pass.pack(anchor="w", padx=30, pady=(12, 3))
+
+        caja_pass = ctk.CTkFrame(marco, fg_color="transparent")
         caja_pass.pack(fill="x", padx=30)
 
-        self.btn_ver = tk.Button(
-            caja_pass,
-            text="VER",
-            font=(theme.FUENTE, 9, "bold"),
-            bg="white",
-            fg=theme.COLOR_TEXTO,
-            relief="flat",
-            bd=0,
-            cursor="hand2",
-            command=self._toggle_pass
+        self.entry_pass = ctk.CTkEntry(
+            caja_pass, height=40, corner_radius=8, font=fuente_entry,
+            fg_color=theme.COLOR_CAMPO, border_color=theme.COLOR_BORDE,border_width=1,
+            text_color=theme.COLOR_TEXTO, placeholder_text="Escribe tu contraseña",
+            show="*",
         )
-        self.btn_ver.pack(side="right", fill="y", padx=10)
+        self.entry_pass.pack(side="left", fill="x", expand=True)
 
-        self.entry_pass = tk.Entry(
-            caja_pass,
-            font=(theme.FUENTE, 11),
-            relief="flat",
-            bd=0,
-            highlightthickness=0,
-            show="*"
+        self.btn_ver = ctk.CTkButton(
+            caja_pass, text="VER", width=70, height=40, corner_radius=8,
+            font=fuente_chica, fg_color="transparent",
+            text_color=theme.COLOR_TEXTO, hover_color=theme.COLOR_HOVER_SUAVE,
+            border_width=1, border_color=theme.COLOR_BORDE,
+            command=self._toggle_pass,
         )
-        self.entry_pass.pack(side="left", fill="x", expand=True, padx=(10, 0), ipady=10)
+        self.btn_ver.pack(side="right", padx=(5, 0))
 
-        btn_ingresar = tk.Button(
-            marco,
-            text="Entrar",
-            font=(theme.FUENTE, 12, "bold"),
-            bg=theme.COLOR_BOTON,
-            fg="white",
-            cursor="hand2",
-            relief="flat",
-            highlightthickness=1,
-            highlightbackground=theme.COLOR_BORDE,
-            activebackground=theme.COLOR_BOTON_HOVER,
-            highlightcolor=theme.COLOR_BOTON,
-            command=self._validar_login,
+        btn_ingresar = ctk.CTkButton(
+            marco, text="Entrar", height=44, corner_radius=10,
+            font=ctk.CTkFont(family=theme.FUENTE, size=15, weight="bold"),
+            fg_color=theme.COLOR_BOTON, hover_color=theme.COLOR_BOTON_HOVER,
+            text_color="white", command=self._validar_login,
         )
-        btn_ingresar.pack(fill="x", padx=50, pady=(20,0), ipady=5)
+        btn_ingresar.pack(fill="x", padx=30, pady=(25, 0))
 
     def _toggle_pass(self):
         if self.entry_pass.cget("show") == "*":
-            self.entry_pass.config(show="")
-            self.btn_ver.config(text="OCULTAR")
+            self.entry_pass.configure(show="")
+            self.btn_ver.configure(text="OCULTAR")
         else:
-            self.entry_pass.config(show="*")
-            self.btn_ver.config(text="VER")
+            self.entry_pass.configure(show="*")
+            self.btn_ver.configure(text="VER")
 
     def _validar_login(self):
         
@@ -214,9 +208,7 @@ class LoginVentana:
         
             usuario_obj.logeo_historial(id_emp, nombre_usuario)
 
-            messagebox.showinfo(
-                "Bienvenido", f"¡Hola {nombre_usuario}! Acceso concedido."
-            )
+            
             self._abrir_dashboard(nombre_usuario)
         else:
             messagebox.showerror(
@@ -225,6 +217,6 @@ class LoginVentana:
 
     def _abrir_dashboard(self, nombre_completo):
         self.root.destroy()
-        root_dashboard = tk.Tk()
+        root_dashboard = ctk.CTk()
         DashboardVentana(root_dashboard, nombre_completo)
         root_dashboard.mainloop()

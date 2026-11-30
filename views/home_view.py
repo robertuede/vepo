@@ -8,6 +8,9 @@ from views.egresos_view import EgresosView
 from views.parametros_view import ParametrosView
 from views.cambiar_pass_view import CambiarPassView
 from views.exportar_db_view import ExportarDBView
+from views.toast import mostrar_toast
+import customtkinter as ctk
+from styles import theme
 
 
 class DashboardVentana:
@@ -16,7 +19,7 @@ class DashboardVentana:
         self.root.title("Panel Principal - VEPO")
         self.root.geometry("1280x720")
         self.root.resizable(True, True)
-        self.root.config(bg="#2b2b2b")
+        self.root.configure(fg_color=theme.COLOR_FONDO)
 
         self.nombre_usuario = nombre_usuario
         self.id_employee = IngresoModel.obtener_id_employee_por_username(nombre_usuario)
@@ -26,133 +29,100 @@ class DashboardVentana:
         self._construir_header()
         self._construir_cuerpo()
         self.mostrar_vista("ingresos")
+        self.root.after(
+            400,
+            lambda: mostrar_toast(self.root, f"¡Hola {self.nombre_usuario}! Acceso concedido."),
+        )
+        
 
     def _construir_header(self):
-        top_bar = tk.Frame(self.root, bg="#1e1e1e", height=50)
+
+        fuente_nav = ctk.CTkFont(family=theme.FUENTE, size=14, weight="bold")
+
+        top_bar = ctk.CTkFrame(
+            self.root, height=56, corner_radius=0,
+            fg_color=theme.COLOR_FONDO,
+        )
         top_bar.pack(side="top", fill="x")
         top_bar.pack_propagate(False)
 
-        tk.Button(
-            top_bar,
-            text="☰",
-            font=("Helvetica", 16, "bold"),
-            bg="#1e1e1e",
-            fg="white",
-            bd=0,
-            activebackground="#333333",
-            activeforeground="white",
-            cursor="hand2",
+        linea = ctk.CTkFrame(
+            self.root, height=1, corner_radius=0,
+            fg_color=theme.COLOR_BORDE_SUAVE,
+        )
+        linea.pack(side="top", fill="x")
+
+        ctk.CTkButton(
+            top_bar, text="☰", width=40, height=36, corner_radius=8,
+            font=ctk.CTkFont(size=20, weight="bold"),
+            fg_color="transparent", text_color=theme.COLOR_TEXTO,
+            hover_color=theme.COLOR_HOVER_SUAVE,
             command=self.toggle_sidebar,
-        ).pack(side="left", padx=(10, 5))
+        ).pack(side="left", padx=(15, 5))
 
-        tk.Label(
-            top_bar,
-            text="vepo",
-            font=("Comic Sans MS", 14, "bold"),
-            fg="white",
-            bg="#1e1e1e",
-        ).pack(side="left", padx=10)
+        ctk.CTkLabel(
+            top_bar, text="VEPO",
+            font=ctk.CTkFont(family=theme.FUENTE, size=22, weight="bold"),
+            text_color=theme.COLOR_TEXTO,
+        ).pack(side="left", padx=(5, 25))
 
-        for texto, vista, color in [
-            ("Ingresos", "ingresos", "#4CAF50"),
-            ("Egresos", "egresos", "#FF9800"),
-            ("Parámetros", "parametros", "#25E6A0"),
+        for texto, vista in [
+            ("Ingresos", "ingresos"),
+            ("Egresos", "egresos"),
+            ("Parámetros", "parametros"),
         ]:
-            tk.Button(
-                top_bar,
-                text=texto,
-                font=("Helvetica", 10, "bold"),
-                bg=color,
-                fg="black",
-                cursor="hand2",
-                bd=0,
-                padx=12,
-                pady=3,
+            ctk.CTkButton(
+                top_bar, text=texto, width=100, height=36, corner_radius=8,
+                font=fuente_nav, fg_color="transparent",
+                text_color=theme.COLOR_TEXTO,
+                hover_color=theme.COLOR_HOVER_SUAVE,
                 command=lambda v=vista: self.mostrar_vista(v),
-            ).pack(side="left", padx=5)
+            ).pack(side="left", padx=3)
 
-        tk.Label(
-            top_bar,
-            text=f"Usuario: {self.nombre_usuario}",
-            font=("Helvetica", 10),
-            fg="#cccccc",
-            bg="#1e1e1e",
-        ).pack(side="right", padx=15)
+        ctk.CTkLabel(
+            top_bar, text=f"Usuario: {self.nombre_usuario}",
+            font=ctk.CTkFont(family=theme.FUENTE, size=14),
+            text_color=theme.COLOR_TEXTO,
+        ).pack(side="right", padx=20)
 
     def _construir_cuerpo(self):
-        self.body_container = tk.Frame(self.root, bg="#2b2b2b")
+        fuente_menu = ctk.CTkFont(family=theme.FUENTE, size=14)
+
+        self.body_container = ctk.CTkFrame(
+            self.root, corner_radius=0, fg_color=theme.COLOR_FONDO,
+        )
         self.body_container.pack(fill="both", expand=True)
 
-        self.sidebar = tk.Frame(self.body_container, bg="#1e1e1e", width=220)
-        tk.Label(
-            self.sidebar,
-            text="OPCIONES",
-            font=("Helvetica", 11, "bold"),
-            fg="#888888",
-            bg="#1e1e1e",
-        ).pack(anchor="w", padx=15, pady=(20, 10))
+        self.sidebar = ctk.CTkFrame(
+            self.body_container, width=250, corner_radius=0,
+            fg_color=theme.COLOR_TARJETA,
+        )
 
-        tk.Button(
-            self.sidebar,
-            text="👥  Administrar Usuarios",
-            font=("Helvetica", 10),
-            bg="#1e1e1e",
-            fg="white" if self.es_admin else "#666666",
-            bd=0,
-            anchor="w",
-            padx=15,
-            pady=10,
-            cursor="hand2" if self.es_admin else "arrow",
-            command=self.abrir_admin,
-        ).pack(fill="x")
+        ctk.CTkLabel(
+            self.sidebar, text="OPCIONES",
+            font=ctk.CTkFont(family=theme.FUENTE, size=12, weight="bold"),
+            text_color=theme.COLOR_TEXTO_SUAVE,
+        ).pack(anchor="w", padx=20, pady=(25, 10))
 
-        tk.Button(
-            self.sidebar,
-            text="🔑  Cambiar Contraseña",
-            font=("Helvetica", 10),
-            bg="#1e1e1e",
-            fg="white",
-            bd=0,
-            anchor="w",
-            padx=15,
-            pady=10,
-            cursor="hand2",
-            activebackground="#333333",
-            activeforeground="white",
-            command=self.abrir_cambiar_contrasena,
-        ).pack(fill="x")
+        opciones = [
+            ("Administrar Usuarios", self.abrir_admin,
+             theme.COLOR_TEXTO if self.es_admin else theme.COLOR_TEXTO_SUAVE),
+            ("Cambiar Contraseña", self.abrir_cambiar_contrasena, theme.COLOR_TEXTO),
+            ("Exportar Base de Datos", self.abrir_exportar_db, theme.COLOR_TEXTO),
+            ("Cerrar Sesión", self.cerrar_sesion, theme.COLOR_PELIGRO),
+        ]
 
-        tk.Button(
-            self.sidebar,
-            text="💾  Exportar Base de Datos",
-            font=("Helvetica", 10),
-            bg="#1e1e1e",
-            fg="white",
-            bd=0,
-            anchor="w",
-            padx=15,
-            pady=10,
-            cursor="hand2",
-            activebackground="#333333",
-            activeforeground="white",
-            command=self.abrir_exportar_db,
-        ).pack(fill="x")
+        for texto, accion, color in opciones:
+            ctk.CTkButton(
+                self.sidebar, text=texto, height=40, corner_radius=8,
+                anchor="w", font=fuente_menu, fg_color="transparent",
+                text_color=color, hover_color=theme.COLOR_HOVER_SUAVE,
+                command=accion,
+            ).pack(fill="x", padx=10, pady=2)
 
-        tk.Button(
-            self.sidebar,
-            text="🚪  Cerrar Sesión",
-            font=("Helvetica", 10, "bold"),
-            bg="#1e1e1e",
-            fg="#f44336",
-            bd=0,
-            anchor="w",
-            padx=15,
-            pady=10,
-            cursor="hand2",
-            command=self.cerrar_sesion,
-        ).pack(fill="x")
-
-        self.content_area = tk.Frame(self.body_container, bg="#2b2b2b")
+        self.content_area = ctk.CTkFrame(
+            self.body_container, corner_radius=0, fg_color=theme.COLOR_FONDO,
+        )
         self.content_area.pack(side="right", fill="both", expand=True)
         self.content_area.bind("<Button-1>", self.cerrar_sidebar_si_click_fuera)
 
@@ -188,8 +158,9 @@ class DashboardVentana:
         if messagebox.askyesno("Cerrar Sesión", "¿Estás seguro de que deseas cerrar la sesión?"):
             self.root.destroy()
             from views.login_view import LoginVentana
-            root_login = tk.Tk()
+            root_login = ctk.CTk()
             LoginVentana(root_login)
+            root_login.after(400, lambda: mostrar_toast(root_login, "Sesión cerrada"))
             root_login.mainloop()
 
     def mostrar_vista(self, tipo):

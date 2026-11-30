@@ -1,10 +1,14 @@
 import tkinter as tk
 from tkinter import ttk, messagebox
-from tkcalendar import DateEntry
+from views.selector_fecha import SelectorFecha
 from models.ingreso_model import IngresoModel
 from controllers.ingreso_controller import IngresoController
 from views.corte_quincenal_view import CorteQuincenalView
-class IngresosView(tk.Frame):
+import customtkinter as ctk
+from styles import theme
+
+
+class IngresosView(ctk.CTkFrame):
     def __init__(
         self,
         parent,
@@ -12,7 +16,7 @@ class IngresosView(tk.Frame):
         id_employee,
         on_cerrar_sidebar=None,
     ):
-        super().__init__(parent, bg="#2b2b2b")
+        super().__init__(parent, fg_color=theme.COLOR_FONDO, corner_radius=0)
         self.nombre_usuario = nombre_usuario
         self.id_employee = id_employee
         self.on_cerrar_sidebar = on_cerrar_sidebar
@@ -27,148 +31,138 @@ class IngresosView(tk.Frame):
         if self.on_cerrar_sidebar:
             self.bind("<Button-1>", lambda e: self.on_cerrar_sidebar())
 
-        lbl_titulo = tk.Label(
-            self,
-            text="Registrar Ingreso",
-            font=("Helvetica", 14, "bold"),
-            fg="white",
-            bg="#2b2b2b",
-        )
-        lbl_titulo.pack(anchor="w", padx=20, pady=(15, 10))
+        fuente_titulo = ctk.CTkFont(family=theme.FUENTE, size=24, weight="bold")
+        fuente_label = ctk.CTkFont(family=theme.FUENTE, size=14, weight="bold")
+        fuente_texto = ctk.CTkFont(family=theme.FUENTE, size=14,)
 
-        form_frame = tk.Frame(self, bg="#2b2b2b")
-        form_frame.pack(anchor="w", padx=20, pady=5)
+        ctk.CTkLabel(
+            self, text="Registrar Ingreso", font=fuente_titulo,
+            text_color=theme.COLOR_TEXTO,
+        ).pack(anchor="w", padx=30, pady=(25, 15))
+
+        form_frame = ctk.CTkFrame(self, fg_color="transparent")
+        form_frame.pack(anchor="w", padx=30, pady=5)
 
         # 1. FECHA
-        frame_fecha = tk.Frame(form_frame, bg="#2b2b2b")
-        frame_fecha.pack(side="left", padx=(0, 20), anchor="n")
+        frame_fecha = ctk.CTkFrame(form_frame, fg_color="transparent")
+        frame_fecha.pack(side="left", padx=(0, 25), anchor="n")
 
-        tk.Label(
-            frame_fecha,
-            text="Fecha (dd/mm/aaaa)",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+        ctk.CTkLabel(
+            frame_fecha, text="Fecha (dd/mm/aaaa)", font=fuente_label,
+            text_color=theme.COLOR_TEXTO,
         ).pack(anchor="w", pady=(0, 5))
 
-        self.entrada_fecha = DateEntry(
-            frame_fecha,
-            font=("Helvetica", 11),
-            width=15,
-            bg="#3b3b3b",
-            fg="white",
-            date_pattern="dd/mm/yyyy",
-            insertbackground="white",
-            borderwidth=1,
-            relief="solid",
-        )
-        self.entrada_fecha.pack(ipady=4)
+        self.entrada_fecha = SelectorFecha(frame_fecha)
+        self.entrada_fecha.pack(anchor="w")
 
         # 2. TIPO DE VENTA
-        frame_tipo = tk.Frame(form_frame, bg="#2b2b2b")
-        frame_tipo.pack(side="left", padx=(0, 20), anchor="n")
+        frame_tipo = ctk.CTkFrame(form_frame, fg_color="transparent")
+        frame_tipo.pack(side="left", padx=(0, 25), anchor="n")
 
-        tk.Label(
-            frame_tipo,
-            text="Tipo de venta",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+        ctk.CTkLabel(
+            frame_tipo, text="Tipo de venta", font=fuente_label,
+            text_color=theme.COLOR_TEXTO,
         ).pack(anchor="w", pady=(0, 5))
 
         self.tipo_venta_var = tk.StringVar(value="Ventana")
-        opciones_venta = ["Ventana", "Ruta", "Garrafones"]
-        for opc in opciones_venta:
-            rb = tk.Radiobutton(
-                frame_tipo,
-                text=opc,
-                variable=self.tipo_venta_var,
-                value=opc,
-                font=("Helvetica", 10),
-                fg="white",
-                bg="#2b2b2b",
-                selectcolor="#3b3b3b",
-                activebackground="#2b2b2b",
-                activeforeground="white",
-            )
-            rb.pack(anchor="w", pady=2)
+        for opc in ["Ventana", "Ruta", "Garrafones"]:
+            ctk.CTkRadioButton(
+                frame_tipo, text=opc, variable=self.tipo_venta_var, value=opc,
+                font=fuente_texto, text_color=theme.COLOR_TEXTO,
+                fg_color=theme.COLOR_BOTON, hover_color=theme.COLOR_BOTON_HOVER,
+                border_color=theme.COLOR_BORDE_SUAVE,
+            ).pack(anchor="w", pady=4)
 
         # 3. CANTIDAD
-        frame_cantidad = tk.Frame(form_frame, bg="#2b2b2b")
-        frame_cantidad.pack(side="left", padx=(0, 20), anchor="n")
+        frame_cantidad = ctk.CTkFrame(form_frame, fg_color="transparent")
+        frame_cantidad.pack(side="left", padx=(0, 25), anchor="n")
 
-        tk.Label(
-            frame_cantidad,
-            text="Cantidad",
-            font=("Helvetica", 10, "bold"),
-            fg="white",
-            bg="#2b2b2b",
+        ctk.CTkLabel(
+            frame_cantidad, text="Cantidad", font=fuente_label,
+            text_color=theme.COLOR_TEXTO,
         ).pack(anchor="w", pady=(0, 5))
 
-        self.entrada_cantidad = tk.Entry(
-            frame_cantidad,
-            font=("Helvetica", 11),
-            width=15,
-            bg="#3b3b3b",
-            fg="white",
-            insertbackground="white",
-            borderwidth=1,
-            relief="solid",
+        self.entrada_cantidad = ctk.CTkEntry(
+            frame_cantidad, width=160, height=40, corner_radius=8,
+            font=fuente_texto, fg_color=theme.COLOR_CAMPO,
+            border_color=theme.COLOR_BORDE_SUAVE,
+            text_color=theme.COLOR_TEXTO,
         )
-        self.entrada_cantidad.pack(ipady=4)
+        self.entrada_cantidad.pack()
 
         # 4. BOTÓN REGISTRAR
-        frame_boton = tk.Frame(form_frame, bg="#2b2b2b")
-        frame_boton.pack(side="left", anchor="s", pady=(22, 0))
+        frame_boton = ctk.CTkFrame(form_frame, fg_color="transparent")
+        frame_boton.pack(side="left", anchor="n", pady=(32, 0))
 
-        self.btn_registrar_ingreso = tk.Button(
-            frame_boton,
-            text="Registrar",
-            font=("Helvetica", 11, "bold"),
-            bg="#245f8a",
-            fg="white",
-            cursor="hand2",
-            padx=15,
-            pady=4,
+        self.btn_registrar_ingreso = ctk.CTkButton(
+            frame_boton, text="Registrar", width=130, height=40,
+            corner_radius=10, font=fuente_label,
+            fg_color=theme.COLOR_BOTON, hover_color=theme.COLOR_BOTON_HOVER,
+            text_color=theme.COLOR_TEXTO_BOTON,
             command=self.accion_registrar_ingreso,
         )
         self.btn_registrar_ingreso.pack()
 
         # TABLA DE HISTORIAL DE VENTAS
-        self.btn_historial = tk.Button(
-            self,
-            text="Ver historial ▼",
-            font=("Helvetica", 11, "bold"),
-            bg="#3b3b3b",
-            fg="white",
-            cursor="hand2",
-            padx=15,
-            pady=4,
+        
+        fila_botones = ctk.CTkFrame(self, fg_color="transparent")
+        fila_botones.pack(anchor="w", padx=30, pady=(25, 10))
+
+        self.btn_historial = ctk.CTkButton(
+            fila_botones, text="Ver historial ▼", width=170, height=40,
+            corner_radius=10, font=fuente_label, fg_color="transparent",
+            text_color=theme.COLOR_TEXTO, hover_color=theme.COLOR_HOVER_SUAVE,
+            border_width=2, border_color=theme.COLOR_BORDE_SUAVE,
             command=self.alternar_historial_ingresos,
         )
-        self.btn_historial.pack(anchor="w", padx=20, pady=(25, 10))
+        self.btn_historial.pack(side="left", padx=(0, 10))
 
-        self.frame_historial = tk.Frame(self, bg="#2b2b2b")
+        self.btn_corte_quincenal = ctk.CTkButton(
+            fila_botones, text="Corte quincenal", width=170, height=40,
+            corner_radius=10, font=fuente_label,
+            fg_color=theme.COLOR_BOTON, hover_color=theme.COLOR_BOTON_HOVER,
+            text_color=theme.COLOR_TEXTO_BOTON,
+            command=self.abrir_ventana_corte_quincenal,
+        )
+        self.btn_corte_quincenal.pack(side="left")
 
-        tabla_frame = tk.Frame(self.frame_historial, bg="#2b2b2b")
-        tabla_frame.pack(fill="both", expand=True, padx=20, pady=(0, 10))
+        self.frame_historial = ctk.CTkFrame(self, fg_color="transparent")
+
+        tabla_frame = ctk.CTkFrame(
+            self.frame_historial, corner_radius=10,
+            fg_color=theme.COLOR_CAMPO,
+            border_width=1, border_color=theme.COLOR_BORDE_SUAVE,
+        )
+        tabla_frame.pack(fill="both", expand=True, padx=30, pady=(0, 10))
+
+        escala = self._get_widget_scaling()
+        print("escala:", escala)
 
         style = ttk.Style()
         style.theme_use("clam")
         style.configure(
             "Treeview",
-            background="#3b3b3b",
-            foreground="white",
-            fieldbackground="#3b3b3b",
-            rowheight=25,
+            background=theme.COLOR_CAMPO,
+            foreground=theme.COLOR_TEXTO,
+            fieldbackground=theme.COLOR_CAMPO,
+            borderwidth=0,
+            rowheight=int(34 * escala),
+            font=(theme.FUENTE, int(12 * escala)),
         )
         style.configure(
             "Treeview.Heading",
-            background="#1e1e1e",
-            foreground="white",
-            font=("Helvetica", 10, "bold"),
+            background=theme.COLOR_TARJETA,
+            foreground=theme.COLOR_TEXTO,
+            font=(theme.FUENTE, int(12 * escala), "bold"),
+            relief="flat",
+            padding=int(6 * escala),
         )
-        style.map("Treeview", background=[("selected", "#245f8a")])
+        style.map(
+            "Treeview",
+            background=[("selected", theme.COLOR_BOTON)],
+            foreground=[("selected", theme.COLOR_TEXTO)],
+        )
+        style.map("Treeview.Heading", background=[("active", theme.COLOR_HOVER_SUAVE)])
 
         columnas = ("id_employee", "fecha", "tipo", "cantidad")
         self.tree_ingresos = ttk.Treeview(
@@ -180,66 +174,51 @@ class IngresosView(tk.Frame):
         self.tree_ingresos.heading("tipo", text="Tipo de Venta")
         self.tree_ingresos.heading("cantidad", text="Cantidad")
 
-        self.tree_ingresos.column("id_employee", anchor="center", width=100)
-        self.tree_ingresos.column("fecha", anchor="center", width=150)
-        self.tree_ingresos.column("tipo", anchor="center", width=200)
-        self.tree_ingresos.column("cantidad", anchor="center", width=150)
+        self.tree_ingresos.column("id_employee", anchor="center", width=int(100 * escala))
+        self.tree_ingresos.column("fecha", anchor="center", width=int(150 * escala))
+        self.tree_ingresos.column("tipo", anchor="center", width=int(200 * escala))
+        self.tree_ingresos.column("cantidad", anchor="center", width=int(150 * escala))
 
-        scrollbar = ttk.Scrollbar(
-            tabla_frame, orient="vertical", command=self.tree_ingresos.yview
+        scrollbar = ctk.CTkScrollbar(
+            tabla_frame, orientation="vertical",
+            command=self.tree_ingresos.yview,
+            fg_color=theme.COLOR_CAMPO,
+            button_color=theme.COLOR_BORDE_SUAVE,
+            button_hover_color=theme.COLOR_BOTON_HOVER,
         )
         self.tree_ingresos.configure(yscroll=scrollbar.set)
 
-        self.tree_ingresos.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
+        self.tree_ingresos.pack(side="left", fill="both", expand=True, padx=6, pady=6)
+        scrollbar.pack(side="right", fill="y", padx=(0, 4), pady=6)
 
-        frame_botones = tk.Frame(self.frame_historial, bg="#2b2b2b")
-        frame_botones.pack(anchor="w", padx=20, pady=(0, 15))
+        frame_botones = ctk.CTkFrame(self.frame_historial, fg_color="transparent")
+        frame_botones.pack(anchor="w", padx=30, pady=(0, 15))
 
-        tk.Button(
-            frame_botones,
-            text="Editar seleccionado",
-            bg="#1f5f8b",
-            fg="white",
-            font=("Helvetica", 10, "bold"),
-            cursor="hand2",
+        ctk.CTkButton(
+            frame_botones, text="Editar seleccionado", height=38,
+            corner_radius=10, font=fuente_label,
+            fg_color=theme.COLOR_BOTON, hover_color=theme.COLOR_BOTON_HOVER,
+            text_color=theme.COLOR_TEXTO_BOTON,
             command=self.iniciar_edicion_ingreso,
         ).pack(side="left", padx=(0, 10))
-        tk.Button(
-            frame_botones,
-            text="Eliminar seleccionado",
-            bg="#8b0000",
-            fg="white",
-            font=("Helvetica", 10, "bold"),
-            cursor="hand2",
+        ctk.CTkButton(
+            frame_botones, text="Eliminar seleccionado", height=38,
+            corner_radius=10, font=fuente_label,
+            fg_color=theme.COLOR_PELIGRO, hover_color=theme.COLOR_PELIGRO,
+            text_color=theme.COLOR_TEXTO_BOTON,
             command=self.eliminar_ingreso,
         ).pack(side="left", padx=(0, 10))
-        tk.Button(
-            frame_botones,
-            text="Cancelar edición",
-            bg="#3b3b3b",
-            fg="white",
-            font=("Helvetica", 10),
-            cursor="hand2",
+        ctk.CTkButton(
+            frame_botones, text="Cancelar edición", height=38,
+            corner_radius=10, font=fuente_texto, fg_color="transparent",
+            text_color=theme.COLOR_TEXTO, hover_color=theme.COLOR_HOVER_SUAVE,
+            border_width=2, border_color=theme.COLOR_BORDE_SUAVE,
             command=self.salir_edicion_ingreso,
         ).pack(side="left")
 
         self.refresh_table_ingresos()
-        frame_acciones_tabla = tk.Frame(self, bg="#2b2b2b")
-        frame_acciones_tabla.pack(anchor="w", padx=20, pady=(25, 10))
-
-        self.btn_corte_quincenal = tk.Button(
-            frame_acciones_tabla,
-            text="Corte quincenal",
-            font=("Helvetica", 11, "bold"),
-            bg="#1f5f8b",
-            fg="white",
-            cursor="hand2",
-            padx=15,
-            pady=4,
-            command=self.abrir_ventana_corte_quincenal,
-        )
-        self.btn_corte_quincenal.pack(side="left")
+        
+    
     def alternar_historial_ingresos(self):
         if self.historial_visible:
             self.frame_historial.pack_forget()
