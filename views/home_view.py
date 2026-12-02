@@ -9,6 +9,7 @@ from views.parametros_view import ParametrosView
 from views.cambiar_pass_view import CambiarPassView
 from views.exportar_db_view import ExportarDBView
 from views.toast import mostrar_toast
+from views.dialogo import confirmar, avisar
 import customtkinter as ctk
 from styles import theme
 
@@ -141,7 +142,7 @@ class DashboardVentana:
 
     def abrir_admin(self):
         if not self.es_admin:
-            messagebox.showerror("Acceso Denegado", "No tienes permisos para acceder a esta sección.")
+            avisar("Acceso Denegado", "No tienes permisos para acceder a esta sección.")
             return
         self.root.withdraw()
         AdminView(self.root, self.id_employee)
@@ -155,7 +156,9 @@ class DashboardVentana:
         ExportarDBView(self.root)
 
     def cerrar_sesion(self):
-        if messagebox.askyesno("Cerrar Sesión", "¿Estás seguro de que deseas cerrar la sesión?"):
+        if confirmar(self.root,"Cerrar Sesión", "¿Estás seguro de que deseas cerrar la sesión?",
+                     texto_si="Cerrar sesión", texto_no="Cancelar",
+                ):
             self.root.destroy()
             from views.login_view import LoginVentana
             root_login = ctk.CTk()

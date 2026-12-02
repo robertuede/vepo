@@ -1,9 +1,10 @@
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
 from views.selector_fecha import SelectorFecha
 from models.ingreso_model import IngresoModel
 from controllers.ingreso_controller import IngresoController
 from views.corte_quincenal_view import CorteQuincenalView
+from views.dialogo import confirmar, avisar
 import customtkinter as ctk
 from styles import theme
 
@@ -38,14 +39,14 @@ class IngresosView(ctk.CTkFrame):
         ctk.CTkLabel(
             self, text="Registrar Ingreso", font=fuente_titulo,
             text_color=theme.COLOR_TEXTO,
-        ).pack(anchor="w", padx=30, pady=(25, 15))
+        ).pack(anchor="w", padx=20, pady=(15, 10))
 
         form_frame = ctk.CTkFrame(self, fg_color="transparent")
-        form_frame.pack(anchor="w", padx=30, pady=5)
+        form_frame.pack(anchor="w", padx=20, pady=5)
 
         # 1. FECHA
         frame_fecha = ctk.CTkFrame(form_frame, fg_color="transparent")
-        frame_fecha.pack(side="left", padx=(0, 25), anchor="n")
+        frame_fecha.pack(side="left", padx=(0, 20), anchor="n")
 
         ctk.CTkLabel(
             frame_fecha, text="Fecha (dd/mm/aaaa)", font=fuente_label,
@@ -222,11 +223,11 @@ class IngresosView(ctk.CTkFrame):
     def alternar_historial_ingresos(self):
         if self.historial_visible:
             self.frame_historial.pack_forget()
-            self.btn_historial.config(text="Ver historial ▼")
+            self.btn_historial.configure(text="Ver historial ▼")
             self.historial_visible = False
         else:
             self.frame_historial.pack(fill="both", expand=True)
-            self.btn_historial.config(text="Ocultar historial ▲")
+            self.btn_historial.configure(text="Ocultar historial ▲")
             self.historial_visible = True
 
     def refresh_table_ingresos(self):
@@ -270,12 +271,12 @@ class IngresosView(ctk.CTkFrame):
             self.salir_edicion_ingreso()
             self.refresh_table_ingresos()
         else:
-            messagebox.showerror(titulo_error, mensaje)
+            avisar(self,titulo_error, mensaje, tipo="error")
 
     def iniciar_edicion_ingreso(self):
         seleccion = self.tree_ingresos.selection()
         if not seleccion:
-            messagebox.showwarning("Aviso", "Selecciona un registro para editar.")
+            avisar("Aviso", "Selecciona un registro para editar.")
             return
 
         iid = seleccion[0]
@@ -285,7 +286,7 @@ class IngresosView(ctk.CTkFrame):
         id_sell, _id_emp, fecha, tipo, cantidad = self.ventas[iid]
         ok, fecha_obj, error_msg = IngresoController.parsear_fecha_edicion(fecha)
         if not ok:
-            messagebox.showerror("Error de fecha", error_msg)
+            avisar(self,"Error de fecha", error_msg, tipo="error")
             return
 
         self.id_sell_editando = id_sell
@@ -293,30 +294,30 @@ class IngresosView(ctk.CTkFrame):
         self.tipo_venta_var.set(str(tipo))
         self.entrada_cantidad.delete(0, tk.END)
         self.entrada_cantidad.insert(0, str(cantidad))
-        self.btn_registrar_ingreso.config(text="Actualizar")
+        self.btn_registrar_ingreso.configure(text="Actualizar")
     def eliminar_ingreso(self):
         seleccion = self.tree_ingresos.selection()
         if not seleccion:
-            messagebox.showwarning("Aviso", "Selecciona un registro para eliminar.")
+            avisar("Aviso", "Selecciona un registro para eliminar.")
             return
 
         iid = seleccion[0]
         if iid not in self.ventas:
             return
 
-        if messagebox.askyesno("Confirmar", "¿Deseas eliminar el registro seleccionado?"):
+        if avisar("Confirmar", "¿Deseas eliminar el registro seleccionado?"):
             exito, mensaje = IngresoController.eliminar(int(iid))
             if exito:
                 if self.id_sell_editando == int(iid):
                     self.salir_edicion_ingreso()
                 self.refresh_table_ingresos()
             else:
-                messagebox.showerror("Error BD", mensaje)
+                avisar(self,"Error BD", mensaje, tipo="error")
 
     def salir_edicion_ingreso(self):
         self.id_sell_editando = None
         self.entrada_cantidad.delete(0, tk.END)
-        self.btn_registrar_ingreso.config(text="Registrar")
+        self.btn_registrar_ingreso.configure(text="Registrar")
     def abrir_ventana_corte_quincenal(self):
         CorteQuincenalView(self)
     def abrir_ventana_corte_quincenal(self):

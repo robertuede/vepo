@@ -1,7 +1,7 @@
 import os
 import tkinter as tk
 import customtkinter as ctk
-from tkinter import messagebox
+from views.dialogo import confirmar, avisar 
 from PIL import Image, ImageTk
 from models.login_model import User
 from views.home_view import DashboardVentana
@@ -13,7 +13,7 @@ class LoginVentana:
         self.root = root
         self.root.title("Acceso al Sistema")
         self.root.geometry("1100x650")
-        self.root.configure(bg=theme.COLOR_FONDO)
+        self.root.configure(fg_color=theme.COLOR_FONDO)
         self.root.resizable(False, False)
 
         self._crear_interfaz()
@@ -21,86 +21,70 @@ class LoginVentana:
     def _crear_interfaz(self):
 
 
-        frame_der = tk.Frame(self.root, width=420, bg=theme.COLOR_FONDO)
+        frame_der = ctk.CTkFrame(
+            self.root, width=420, corner_radius=0, fg_color=theme.COLOR_FONDO
+        )
         frame_der.pack(side="right", fill="y")
         frame_der.pack_propagate(False)
 
-        linea = tk.Frame(self.root, width=2, bg=theme.COLOR_BORDE)
-        linea.pack(side="right", fill="y")
+        ctk.CTkFrame(
+            self.root, width=2, corner_radius=0, fg_color=theme.COLOR_BORDE
+        ).pack(side="right", fill="y")
 
-        frame_izq = tk.Frame(self.root, bg=theme.COLOR_FONDO)
+        frame_izq = ctk.CTkFrame(
+            self.root, corner_radius=0, fg_color=theme.COLOR_FONDO
+        )
         frame_izq.pack(side="left", fill="both", expand=True)
 
-        canvas = tk.Canvas(frame_izq, width=500, height=500,
-                   bg=theme.COLOR_FONDO, highlightthickness=0)
-        canvas.create_oval(20, 20, 400, 400, outline=theme.COLOR_DECORACION, width=40)
-        canvas.create_oval(250, 250, 480, 480, outline=theme.COLOR_DECORACION, width=20)
-        canvas.place(relx=0.8, rely=0.5, anchor="center")
-        tk.Misc.lower(canvas)
-        
+        esc = frame_izq._get_widget_scaling()
 
-        lbl_plataforma = tk.Label(
-                    frame_izq,
-                    text = "PLATAFORMA DE OPERACIÓN",
-                    font = (theme.FUENTE, 9, "bold"),
-                    fg=theme.COLOR_TEXTO_SUAVE,
-                    bg = theme.COLOR_FONDO
-                )
-        lbl_plataforma.pack(anchor="w", padx=40, pady=(40,0) )
-
-
-        lbl_vepo = tk.Label(
-                frame_izq,
-                text="VEPO",
-                font=(theme.FUENTE, 32, "bold"),
-                fg=theme.COLOR_TEXTO,
-                bg=theme.COLOR_FONDO
-            )
-        lbl_vepo.pack(anchor="w", padx=40)
-
-
-        lbl_titular = tk.Label (
-            frame_izq,
-            text="CONTROL OPERACIONAL\nDEL SISTEMA",
-            font=(theme.FUENTE,16,"bold"),
-            fg=theme.COLOR_TEXTO,
-            bg=theme.COLOR_FONDO,
-            justify="left"
+        canvas = tk.Canvas(
+            frame_izq, width=int(500 * esc), height=int(500 * esc),
+            bg=theme.COLOR_FONDO, highlightthickness=0,
         )
-        lbl_titular.pack(anchor="w",padx=40)
+        canvas.create_oval(
+            int(20 * esc), int(20 * esc), int(400 * esc), int(400 * esc),
+            outline=theme.COLOR_DECORACION, width=int(40 * esc),
+        )
+        canvas.create_oval(
+            int(250 * esc), int(250 * esc), int(480 * esc), int(480 * esc),
+            outline=theme.COLOR_DECORACION, width=int(20 * esc),
+        )
+        canvas.place(relx=0.8, rely=0.5, anchor="center")
 
-        pie = tk.Frame(frame_izq,bg=theme.COLOR_FONDO)
+        ctk.CTkLabel(
+            frame_izq, text="PLATAFORMA DE OPERACIÓN",
+            font=ctk.CTkFont(family=theme.FUENTE, size=12, weight="bold"),
+            text_color=theme.COLOR_TEXTO_SUAVE,
+        ).pack(anchor="w", padx=40, pady=(40, 0))
+
+        ctk.CTkLabel(
+            frame_izq, text="VEPO",
+            font=ctk.CTkFont(family=theme.FUENTE, size=44, weight="bold"),
+            text_color=theme.COLOR_TEXTO,
+        ).pack(anchor="w", padx=40)
+
+        ctk.CTkLabel(
+            frame_izq, text="CONTROL OPERACIONAL\nDEL SISTEMA",
+            font=ctk.CTkFont(family=theme.FUENTE, size=22, weight="bold"),
+            text_color=theme.COLOR_TEXTO, justify="left",
+        ).pack(anchor="w", padx=40)
+
+        pie = ctk.CTkFrame(frame_izq, fg_color="transparent")
         pie.pack(side="bottom", fill="x", padx=40, pady=30)
 
-        col1 = tk.Frame(pie, bg=theme.COLOR_FONDO)
-        col1.pack(side="left", expand=True, fill="x", padx=5)
+        fuente_pie = ctk.CTkFont(family=theme.FUENTE, size=12, weight="bold")
+        for texto in ["01 / ACCESO", "02 / VENTAS", "03 / PARÁMETROS"]:
+            col = ctk.CTkFrame(pie, fg_color="transparent")
+            col.pack(side="left", expand=True, fill="x", padx=5)
 
-        linea1 = tk.Frame(col1, height=2, bg=theme.COLOR_BORDE)
-        linea1.pack(fill="x")
+            ctk.CTkFrame(
+                col, height=2, corner_radius=0, fg_color=theme.COLOR_BORDE
+            ).pack(fill="x")
 
-        lbl_col1 = tk.Label(col1, text="01 / ACCESO", font=(theme.FUENTE, 9, "bold"),
-                    fg=theme.COLOR_TEXTO, bg=theme.COLOR_FONDO)
-        lbl_col1.pack(anchor="w", pady=(8, 0))
-
-        col2 = tk.Frame(pie, bg=theme.COLOR_FONDO)
-        col2.pack(side="left", expand=True, fill="x", padx=5)
-        
-        linea2 = tk.Frame(col2, height=2, bg=theme.COLOR_BORDE)
-        linea2.pack(fill="x")
-        
-        lb2_col2 = tk.Label(col2, text="02 / VENTAS", font=(theme.FUENTE, 9, "bold"),
-                    fg=theme.COLOR_TEXTO, bg=theme.COLOR_FONDO)
-        lb2_col2.pack(anchor="w", pady=(8, 0))
-
-        col3 = tk.Frame(pie, bg=theme.COLOR_FONDO)
-        col3.pack(side="left", expand=True, fill="x", padx=5)
-                
-        linea3 = tk.Frame(col3, height=2, bg=theme.COLOR_BORDE)
-        linea3.pack(fill="x")
-                
-        lb3_col3 = tk.Label(col3, text="03 / PARÁMETROS", font=(theme.FUENTE, 9, "bold"),
-               fg=theme.COLOR_TEXTO, bg=theme.COLOR_FONDO)
-        lb3_col3.pack(anchor="w", pady=(8, 0))
+            ctk.CTkLabel(
+                col, text=texto, font=fuente_pie, text_color=theme.COLOR_TEXTO
+            ).pack(anchor="w", pady=(8, 0))
 
 
         fuente_chica = ctk.CTkFont(family=theme.FUENTE, size=11, weight="bold")
@@ -193,7 +177,7 @@ class LoginVentana:
         pass_texto = self.entry_pass.get().strip()
 
         if not usuario_texto or not pass_texto:
-            messagebox.showwarning(
+            avisar(self.root,
                 "Campos Vacíos", "Por favor ingresa usuario y contraseña."
             )
             return
@@ -211,8 +195,8 @@ class LoginVentana:
             
             self._abrir_dashboard(nombre_usuario)
         else:
-            messagebox.showerror(
-                "Error de Acceso", "Usuario o contraseña incorrectos."
+            avisar(self.root,
+                "Error de Acceso", "Usuario o contraseña incorrectos.", tipo="error"
             )
 
     def _abrir_dashboard(self, nombre_completo):
