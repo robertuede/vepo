@@ -1,9 +1,8 @@
-import os
 import tkinter as tk
 import customtkinter as ctk
-from views.dialogo import confirmar, avisar 
-from PIL import Image, ImageTk
+from views.dialogo import avisar 
 from models.login_model import User
+from views.ventana import estilizar_ventana
 from views.home_view import DashboardVentana
 from styles import theme 
 
@@ -17,6 +16,7 @@ class LoginVentana:
         self.root.resizable(False, False)
 
         self._crear_interfaz()
+        estilizar_ventana(self.root)
 
     def _crear_interfaz(self):
 

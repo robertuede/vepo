@@ -137,7 +137,7 @@ class IngresosView(ctk.CTkFrame):
         tabla_frame.pack(fill="both", expand=True, padx=30, pady=(0, 10))
 
         escala = self._get_widget_scaling()
-        print("escala:", escala)
+       
 
         style = ttk.Style()
         style.theme_use("clam")

@@ -1,6 +1,7 @@
 from tkinter import ttk
 import customtkinter as ctk
 from styles import theme
+from views.ventana import estilizar_ventana
 from controllers.corte_quincenal_controller import CorteQuincenalController
 
 
@@ -8,6 +9,7 @@ class CortesRegistradosView(ctk.CTkToplevel):
     def __init__(self, parent):
         super().__init__(parent, fg_color=theme.COLOR_TARJETA)
         self.title("Quincenas Registradas - VEPO")
+        estilizar_ventana(self)
         self.geometry("720x420")
         self.minsize(660, 360)
         self.transient(parent.winfo_toplevel())
@@ -34,7 +36,7 @@ class CortesRegistradosView(ctk.CTkToplevel):
         if parent is not None and parent.winfo_exists():
             parent.grab_set()
 
-    def _configurar_estilo_tabla(self):
+    def _configurar_estilo_tabla(self, escala):
         style = ttk.Style(self)
         style.theme_use("clam")
         style.configure(
@@ -42,17 +44,17 @@ class CortesRegistradosView(ctk.CTkToplevel):
             background=theme.COLOR_CAMPO,
             fieldbackground=theme.COLOR_CAMPO,
             foreground=theme.COLOR_TEXTO,
-            rowheight=32,
+            rowheight=int(32 * escala),
             borderwidth=0,
-            font=(theme.FUENTE, 11),
+            font=(theme.FUENTE, int(11 * escala)),
         )
         style.configure(
             "Cortes.Treeview.Heading",
             background=theme.COLOR_BOTON,
             foreground=theme.COLOR_TEXTO_BOTON,
             relief="flat",
-            padding=(6, 6),
-            font=(theme.FUENTE, 11, "bold"),
+            padding=int(6 * escala),
+            font=(theme.FUENTE, int(11 * escala), "bold"),
         )
         style.map(
             "Cortes.Treeview",
@@ -75,8 +77,6 @@ class CortesRegistradosView(ctk.CTkToplevel):
             text_color=theme.COLOR_TEXTO,
         ).pack(anchor="w", padx=25, pady=(20, 14))
 
-        self._configurar_estilo_tabla()
-
         tabla_frame = ctk.CTkFrame(
             self,
             fg_color=theme.COLOR_CAMPO,
@@ -85,13 +85,15 @@ class CortesRegistradosView(ctk.CTkToplevel):
             corner_radius=10,
         )
         tabla_frame.pack(fill="both", expand=True, padx=25, pady=(0, 16))
+        escala = tabla_frame._get_widget_scaling()
+        self._configurar_estilo_tabla(escala)
 
         columnas = ("id_corte", "id_emp", "fecha_corte", "inicio", "fin", "monto")
         self.tree = ttk.Treeview(
             tabla_frame,
             columns=columnas,
             show="headings",
-            height=10,
+            height=6,
             style="Cortes.Treeview",
         )
 
@@ -106,10 +108,13 @@ class CortesRegistradosView(ctk.CTkToplevel):
 
         for col, (texto, ancho) in encabezados.items():
             self.tree.heading(col, text=texto)
-            self.tree.column(col, anchor="center", width=ancho)
+            self.tree.column(col, anchor="center", width=int(ancho * escala))
 
         scrollbar = ctk.CTkScrollbar(
-            tabla_frame, orientation="vertical", command=self.tree.yview
+            tabla_frame, orientation="vertical", command=self.tree.yview,
+            fg_color=theme.COLOR_CAMPO,
+            button_color=theme.COLOR_BORDE_SUAVE,
+            button_hover_color=theme.COLOR_BOTON_HOVER,
         )
         self.tree.configure(yscrollcommand=scrollbar.set)
 

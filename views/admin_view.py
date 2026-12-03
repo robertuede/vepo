@@ -6,6 +6,7 @@ from datetime import date
 from styles import theme
 from views.selector_fecha import SelectorFecha
 import customtkinter as ctk
+from views.ventana import estilizar_ventana
 from models.admin_model import AdminModel, ROLES, ESTATUS
 
 
@@ -16,6 +17,7 @@ class AdminView(ctk.CTkToplevel):
         self.id_employee = id_employee
 
         self.title("Administrar Usuarios - VEPO")
+        estilizar_ventana(self)
         self.geometry("1280x720")
         self.after(50, lambda: self.state("zoomed"))
         self.protocol("WM_DELETE_WINDOW", self.regresar)
@@ -30,6 +32,7 @@ class AdminView(ctk.CTkToplevel):
         )
         self.content_area.pack(fill="both", expand=True)
         self.construir_vista()
+        
 
     # ---------- navegación ----------
     def regresar(self):

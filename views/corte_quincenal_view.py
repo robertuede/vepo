@@ -3,7 +3,8 @@ from tkinter import filedialog
 import customtkinter as ctk
 from styles import theme
 from views.dialogo import avisar
-from views.selector_fecha import SelectorFecha  # Ajusta si tu archivo se llama distinto
+from views.selector_fecha import SelectorFecha
+from views.ventana import estilizar_ventana
 from views.cortes_registrados_view import CortesRegistradosView
 from controllers.ingreso_controller import IngresoController
 from controllers.corte_quincenal_pdf_controller import CorteQuincenalPDFController
@@ -14,6 +15,7 @@ class CorteQuincenalView(ctk.CTkToplevel):
     def __init__(self, parent, id_employee=None, nombre_usuario=None):
         super().__init__(parent, fg_color=theme.COLOR_TARJETA)
         self.title("Corte Quincenal de Ingresos - VEPO")
+        estilizar_ventana(self)
         self.geometry("600x430")
         self.resizable(False, False)
         self.transient(parent.winfo_toplevel())

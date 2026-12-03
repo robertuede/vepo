@@ -246,6 +246,13 @@ class ParametrosView(ctk.CTkFrame):
             "SST",
             "Temp",
         ]
+        
+        ctk.CTkLabel(
+            self.frame_historial,
+            text="Las filas en rojo tienen cloro, pH, dureza o SST fuera de norma (NOM-127).",
+            font=ctk.CTkFont(family=theme.FUENTE, size=12),
+            text_color=theme.COLOR_TEXTO_SUAVE,
+        ).pack(anchor="w", padx=30, pady=(0, 6))
 
         tabla_frame = ctk.CTkFrame(
             self.frame_historial, corner_radius=10,

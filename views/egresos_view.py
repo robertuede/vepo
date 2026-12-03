@@ -210,29 +210,11 @@ class EgresosView(ctk.CTkFrame):
             self.historial_visible = True
 
     def _seleccionar_fila(self, iid):
-            self.id_egreso_seleccionado = iid
-            for key, fila in self._filas_ui.items():
-                if fila.winfo_exists():
-                    fila.configure(
-                    fg_color=(
-                    theme.COLOR_BORDE_SUAVE if key == iid
-                        else theme.COLOR_FONDO
-                     )
-                )
-
-    def alternar_historial_egresos(self):
-        if self.historial_visible:
-            self.frame_historial.pack_forget()
-            self.btn_historial.configure(text="Ver historial ▼")
-            self.historial_visible = False
-        else:
-            self.frame_historial.pack(fill="both", expand=True)
-            self.btn_historial.configure(text="Ocultar historial ▲")
-            self.historial_visible = True
-            self.update_idletasks()
-            self._ajustar_ancho_filas(
-                type("Evt", (), {"width": self.canvas_historial.winfo_width()})()
-            )
+        self.id_egreso_seleccionado = iid
+        for key, fila in self._filas_ui.items():
+            if fila.winfo_exists():
+                color = theme.COLOR_BORDE_SUAVE if key == iid else theme.COLOR_FONDO
+                fila.configure(fg_color=color)
     def refresh_table_egresos(self):
         for hijo in self.inner_historial.winfo_children():
             hijo.destroy()

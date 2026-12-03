@@ -3,6 +3,7 @@ from tkinter import filedialog
 import customtkinter as ctk
 from styles import theme
 from views.dialogo import avisar
+from views.ventana import estilizar_ventana
 from controllers.export_controller import ExportController
 
 
@@ -10,6 +11,7 @@ class ExportarDBView(ctk.CTkToplevel):
     def __init__(self, parent):
         super().__init__(parent, fg_color=theme.COLOR_TARJETA)
         self.title("Exportar Base de Datos - VEPO")
+        estilizar_ventana(self)
         self.geometry("480x270")
         self.resizable(False, False)
         self.transient(parent.winfo_toplevel())

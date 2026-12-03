@@ -2,6 +2,7 @@ import customtkinter as ctk
 from styles import theme
 from views.dialogo import avisar
 from controllers.cambiar_pass_controller import CambiarPassController
+from views.ventana import estilizar_ventana
 
 
 class CambiarPassView(ctk.CTkToplevel):
@@ -9,7 +10,7 @@ class CambiarPassView(ctk.CTkToplevel):
         super().__init__(parent, fg_color=theme.COLOR_TARJETA)
         self.nombre_usuario = nombre_usuario
 
-        self.title("Cambiar Contraseña")
+        self.title("Cambiar Contraseña"),estilizar_ventana(self)
         self.resizable(False, False)
         self.transient(parent)
         self.geometry("400x380")
@@ -65,9 +66,6 @@ class CambiarPassView(ctk.CTkToplevel):
         ).pack(fill="x", padx=30, pady=(22, 25))
 
     def _guardar_cambio(self):
-        print("hijos:", len(self.winfo_children()))
-        print("ventanas:", sum(1 for w in self.master.winfo_children() if isinstance(w, CambiarPassView)))
-        print("get():", len(self.txt_actual.get()), "| interno:", len(self.txt_actual._entry.get()))
         exito, mensaje = CambiarPassController.cambiar_contrasena(
             self.nombre_usuario,
             self.txt_actual.get(),

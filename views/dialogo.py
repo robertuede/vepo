@@ -1,5 +1,6 @@
 import customtkinter as ctk
 from styles import theme
+from views.ventana import estilizar_ventana
 
 
 def confirmar(parent, titulo, mensaje, texto_si="Sí", texto_no="No", peligro=False):
@@ -7,6 +8,7 @@ def confirmar(parent, titulo, mensaje, texto_si="Sí", texto_no="No", peligro=Fa
 
     ventana = ctk.CTkToplevel(parent)
     ventana.title(titulo)
+    estilizar_ventana(ventana)
     ventana.resizable(False, False)
     ventana.configure(fg_color=theme.COLOR_TARJETA)
     ventana.transient(parent.winfo_toplevel())

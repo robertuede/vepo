@@ -1,5 +1,3 @@
-import tkinter as tk
-from tkinter import messagebox
 from models.login_model import User
 from models.ingreso_model import IngresoModel
 from views.admin_view import AdminView
@@ -10,6 +8,7 @@ from views.cambiar_pass_view import CambiarPassView
 from views.exportar_db_view import ExportarDBView
 from views.toast import mostrar_toast
 from views.dialogo import confirmar, avisar
+from views.ventana import estilizar_ventana
 import customtkinter as ctk
 from styles import theme
 
@@ -35,6 +34,7 @@ class DashboardVentana:
             400,
             lambda: mostrar_toast(self.root, f"¡Hola {self.nombre_usuario}! Acceso concedido."),
         )
+        estilizar_ventana(self.root)
         
 
     def _construir_header(self):
