@@ -11,13 +11,13 @@ class SelectorFecha(ctk.CTkFrame):
     ]
     DIAS = ["L", "M", "M", "J", "V", "S", "D"]
 
-    def __init__(self, parent):
+    def __init__(self, parent, alto=40):
         super().__init__(parent, fg_color="transparent")
         self.fecha = datetime.date.today()
         self.popup = None
 
         self.boton = ctk.CTkButton(
-            self, width=190, height=40, corner_radius=8, anchor="w",
+            self, width=190, height=alto, corner_radius=8, anchor="w",
             font=ctk.CTkFont(family=theme.FUENTE, size=14),
             fg_color=theme.COLOR_CAMPO, hover_color=theme.COLOR_HOVER_SUAVE,
             text_color=theme.COLOR_TEXTO,
@@ -76,8 +76,14 @@ class SelectorFecha(ctk.CTkFrame):
             hover_color=theme.COLOR_HOVER_SUAVE,
         )
         ctk.CTkButton(
+            encabezado, text="«", command=lambda: self._cambiar_anio(-1), **estilo_nav
+        ).pack(side="left")
+        ctk.CTkButton(
             encabezado, text="◀", command=lambda: self._cambiar_mes(-1), **estilo_nav
         ).pack(side="left")
+        ctk.CTkButton(
+            encabezado, text="»", command=lambda: self._cambiar_anio(1), **estilo_nav
+        ).pack(side="right")
         ctk.CTkButton(
             encabezado, text="▶", command=lambda: self._cambiar_mes(1), **estilo_nav
         ).pack(side="right")
@@ -164,6 +170,10 @@ class SelectorFecha(ctk.CTkFrame):
         self.mes_visible = mes
         self._dibujar_dias()
 
+    def _cambiar_anio(self, cambio):
+        self.anio_visible += cambio
+        self._dibujar_dias()
+
     def _elegir(self, dia):
         self.set_date(datetime.date(self.anio_visible, self.mes_visible, dia))
         self._cerrar_suave()
@@ -171,3 +181,6 @@ class SelectorFecha(ctk.CTkFrame):
     def _ir_a_hoy(self):
         self.set_date(datetime.date.today())
         self._cerrar_suave()
+
+    def get_date(self):
+        return self.fecha

@@ -1,35 +1,98 @@
-import tkinter as tk
 from tkinter import ttk
+import customtkinter as ctk
+from styles import theme
 from controllers.corte_quincenal_controller import CorteQuincenalController
 
 
-class CortesRegistradosView(tk.Toplevel):
+class CortesRegistradosView(ctk.CTkToplevel):
     def __init__(self, parent):
-        super().__init__(parent)
+        super().__init__(parent, fg_color=theme.COLOR_TARJETA)
         self.title("Quincenas Registradas - VEPO")
-        self.geometry("680x360")
-        self.configure(bg="#2b2b2b")
+        self.geometry("720x420")
+        self.minsize(660, 360)
         self.transient(parent.winfo_toplevel())
-        self.grab_set()
+        self.protocol("WM_DELETE_WINDOW", self._cerrar)
 
         self._construir_ui()
         self._cargar_cortes()
 
+        self.update_idletasks()
+        top = parent.winfo_toplevel()
+        x = top.winfo_rootx() + (top.winfo_width() - self.winfo_reqwidth()) // 2
+        y = top.winfo_rooty() + (top.winfo_height() - self.winfo_reqheight()) // 2
+        self.geometry(f"+{x}+{y}")
+
+        self.after(150, self._tomar_foco)
+
+    def _tomar_foco(self):
+        if self.winfo_exists():
+            self.grab_set()
+
+    def _cerrar(self):
+        parent = self.master
+        self.destroy()
+        if parent is not None and parent.winfo_exists():
+            parent.grab_set()
+
+    def _configurar_estilo_tabla(self):
+        style = ttk.Style(self)
+        style.theme_use("clam")
+        style.configure(
+            "Cortes.Treeview",
+            background=theme.COLOR_CAMPO,
+            fieldbackground=theme.COLOR_CAMPO,
+            foreground=theme.COLOR_TEXTO,
+            rowheight=32,
+            borderwidth=0,
+            font=(theme.FUENTE, 11),
+        )
+        style.configure(
+            "Cortes.Treeview.Heading",
+            background=theme.COLOR_BOTON,
+            foreground=theme.COLOR_TEXTO_BOTON,
+            relief="flat",
+            padding=(6, 6),
+            font=(theme.FUENTE, 11, "bold"),
+        )
+        style.map(
+            "Cortes.Treeview",
+            background=[("selected", theme.COLOR_BOTON)],
+            foreground=[("selected", theme.COLOR_TEXTO_BOTON)],
+        )
+        style.map(
+            "Cortes.Treeview.Heading",
+            background=[("active", theme.COLOR_BOTON_HOVER)],
+        )
+
     def _construir_ui(self):
-        tk.Label(
+        fuente_titulo = ctk.CTkFont(family=theme.FUENTE, size=22, weight="bold")
+        fuente_label = ctk.CTkFont(family=theme.FUENTE, size=14, weight="bold")
+
+        ctk.CTkLabel(
             self,
             text="Cortes Quincenales Registrados",
-            font=("Helvetica", 13, "bold"),
-            fg="white",
-            bg="#2b2b2b",
-        ).pack(anchor="w", padx=20, pady=(15, 10))
+            font=fuente_titulo,
+            text_color=theme.COLOR_TEXTO,
+        ).pack(anchor="w", padx=25, pady=(20, 14))
 
-        tabla_frame = tk.Frame(self, bg="#2b2b2b")
-        tabla_frame.pack(fill="both", expand=True, padx=20, pady=(0, 12))
+        self._configurar_estilo_tabla()
+
+        tabla_frame = ctk.CTkFrame(
+            self,
+            fg_color=theme.COLOR_CAMPO,
+            border_color=theme.COLOR_BORDE_SUAVE,
+            border_width=1,
+            corner_radius=10,
+        )
+        tabla_frame.pack(fill="both", expand=True, padx=25, pady=(0, 16))
 
         columnas = ("id_corte", "id_emp", "fecha_corte", "inicio", "fin", "monto")
         self.tree = ttk.Treeview(
-            tabla_frame, columns=columnas, show="headings", height=10
+            tabla_frame,
+            columns=columnas,
+            show="headings",
+            height=10,
+            style="Cortes.Treeview",
         )
 
         encabezados = {
@@ -45,24 +108,44 @@ class CortesRegistradosView(tk.Toplevel):
             self.tree.heading(col, text=texto)
             self.tree.column(col, anchor="center", width=ancho)
 
-        scrollbar = ttk.Scrollbar(
-            tabla_frame, orient="vertical", command=self.tree.yview
+        scrollbar = ctk.CTkScrollbar(
+            tabla_frame, orientation="vertical", command=self.tree.yview
         )
-        self.tree.configure(yscroll=scrollbar.set)
-        self.tree.pack(side="left", fill="both", expand=True)
-        scrollbar.pack(side="right", fill="y")
+        self.tree.configure(yscrollcommand=scrollbar.set)
 
-        tk.Button(
-            self,
+        self.tree.pack(side="left", fill="both", expand=True, padx=(6, 0), pady=6)
+        scrollbar.pack(side="right", fill="y", padx=(2, 6), pady=6)
+
+        acciones = ctk.CTkFrame(self, fg_color="transparent")
+        acciones.pack(fill="x", padx=25, pady=(0, 20))
+
+        ctk.CTkButton(
+            acciones,
+            text="Cerrar",
+            width=105,
+            height=38,
+            corner_radius=8,
+            font=fuente_label,
+            fg_color="transparent",
+            border_width=1,
+            border_color=theme.COLOR_BORDE_SUAVE,
+            text_color=theme.COLOR_TEXTO,
+            hover_color=theme.COLOR_HOVER_SUAVE,
+            command=self._cerrar,
+        ).pack(side="right")
+
+        ctk.CTkButton(
+            acciones,
             text="Actualizar lista",
-            font=("Helvetica", 10, "bold"),
-            bg="#245f8a",
-            fg="white",
-            cursor="hand2",
-            padx=14,
-            pady=4,
+            width=140,
+            height=38,
+            corner_radius=8,
+            font=fuente_label,
+            fg_color=theme.COLOR_BOTON,
+            hover_color=theme.COLOR_BOTON_HOVER,
+            text_color=theme.COLOR_TEXTO_BOTON,
             command=self._cargar_cortes,
-        ).pack(anchor="e", padx=20, pady=(0, 15))
+        ).pack(side="right", padx=(0, 10))
 
     def _cargar_cortes(self):
         for fila in self.tree.get_children():

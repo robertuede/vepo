@@ -373,7 +373,7 @@ class ParametrosView(ctk.CTkFrame):
             sst = self._leer_numero_o_none(self.e_sst)
             temp = self._leer_numero_o_none(self.e_temp)
         except ValueError:
-            avisar(
+            avisar(self,
                 "Error de Validación",
                 "Revisa los parámetros: deben ser números válidos.", tipo="error"
             )
@@ -409,12 +409,12 @@ class ParametrosView(ctk.CTkFrame):
             self.salir_edicion()
             self.cargar_tabla_parametros()
         else:
-            avisar(titulo_error, mensaje, tipo="error")
+            avisar(self,titulo_error, mensaje, tipo="error")
 
     def iniciar_edicion(self):
         seleccion = self.tabla_parametros.selection()
         if not seleccion:
-            avisar("Aviso", "Selecciona un registro para editar.")
+            avisar(self, "Aviso", "Selecciona un registro para editar.")
             return
 
         iid = seleccion[0]
@@ -435,11 +435,14 @@ class ParametrosView(ctk.CTkFrame):
     def eliminar_seleccionado(self):
         seleccion = self.tabla_parametros.selection()
         if not seleccion:
-            avisar("Aviso", "Selecciona un registro para eliminar.")
+            avisar(self,"Aviso", "Selecciona un registro para eliminar.")
             return
 
         iid = seleccion[0]
-        if avisar("Confirmar", "¿Deseas eliminar el registro seleccionado?"):
+        if confirmar(self,"Confirmar", "¿Deseas eliminar el registro seleccionado?",
+                     texto_si="Eliminar",
+                     texto_no="Cancelar",
+                     peligro=True,):
             exito, mensaje = ParametrosController.eliminar_parametros(int(iid))
             if exito:
                 if self.id_editando == int(iid):

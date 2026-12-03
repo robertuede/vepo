@@ -320,7 +320,7 @@ class EgresosView(ctk.CTkFrame):
     def iniciar_edicion_egreso(self):
         iid = self.id_egreso_seleccionado
         if not iid or iid not in self.egresos:
-            avisar("Aviso", "Selecciona un registro para editar.")
+            avisar(self,"Aviso", "Selecciona un registro para editar.")
             return
 
         id_egreso, _id_emp, fecha, reason, cantidad = self.egresos[iid]
@@ -340,10 +340,13 @@ class EgresosView(ctk.CTkFrame):
     def eliminar_egreso(self):
         iid = self.id_egreso_seleccionado
         if not iid or iid not in self.egresos:
-            avisar("Aviso", "Selecciona un registro para eliminar.")
+            avisar(self,"Aviso", "Selecciona un registro para eliminar.")
             return
 
-        if avisar("Confirmar", "¿Deseas eliminar el registro seleccionado?"):
+        if confirmar(self,"Confirmar", "¿Deseas eliminar el registro seleccionado?",
+                     texto_si="Eliminar",
+                     texto_no="Cancelar",
+                     peligro=True,):
             exito, mensaje = EgresoController.eliminar(int(iid))
             if exito:
                 if self.id_egreso_editando == int(iid):

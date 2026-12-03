@@ -1,104 +1,73 @@
-import tkinter as tk
-from tkinter import messagebox
+import customtkinter as ctk
+from styles import theme
+from views.dialogo import avisar
 from controllers.cambiar_pass_controller import CambiarPassController
 
-class CambiarPassView(tk.Toplevel):
+
+class CambiarPassView(ctk.CTkToplevel):
     def __init__(self, parent, nombre_usuario):
-        super().__init__(parent)
+        super().__init__(parent, fg_color=theme.COLOR_TARJETA)
         self.nombre_usuario = nombre_usuario
 
         self.title("Cambiar Contraseña")
-        self.geometry("380x310")
         self.resizable(False, False)
-        self.config(bg="#2b2b2b")
         self.transient(parent)
-        self.grab_set()
-
-        self.update_idletasks()
-        x = parent.winfo_x() + (parent.winfo_width() // 2) - 190
-        y = parent.winfo_y() + (parent.winfo_height() // 2) - 155
-        self.geometry(f"+{x}+{y}")
+        self.geometry("400x380")
 
         self._construir_ui()
 
+        self.update_idletasks()
+        x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_reqwidth()) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - self.winfo_reqheight()) // 2
+        self.geometry(f"+{x}+{y}")
+
+        self.after(150, self._tomar_foco)
+
+    def _tomar_foco(self):
+        if self.winfo_exists():
+            self.grab_set()
+            self.txt_actual.focus_set()
+
     def _construir_ui(self):
-        tk.Label(
-            self,
-            text="Cambiar Contraseña",
-            font=("Helvetica", 12, "bold"),
-            fg="white",
-            bg="#2b2b2b",
-        ).pack(pady=(15, 10))
+        fuente_titulo = ctk.CTkFont(family=theme.FUENTE, size=22, weight="bold")
+        fuente_label = ctk.CTkFont(family=theme.FUENTE, size=14, weight="bold")
+        fuente_texto = ctk.CTkFont(family=theme.FUENTE, size=14)
 
-        frame_inputs = tk.Frame(self, bg="#2b2b2b")
-        frame_inputs.pack(padx=20, pady=5, fill="x")
+        ctk.CTkLabel(
+            self, text="Cambiar Contraseña", font=fuente_titulo,
+            text_color=theme.COLOR_TEXTO,
+        ).pack(anchor="w", padx=30, pady=(25, 10))
 
-        tk.Label(
-            frame_inputs,
-            text="Contraseña actual:",
-            fg="white",
-            bg="#2b2b2b",
-            font=("Helvetica", 9),
-        ).pack(anchor="w")
-        self.txt_actual = tk.Entry(
-            frame_inputs,
-            show="*",
-            bg="#3b3b3b",
-            fg="white",
-            insertbackground="white",
-            font=("Helvetica", 10),
-        )
-        self.txt_actual.pack(fill="x", pady=(0, 10), ipady=3)
+        def crear_campo(texto):
+            ctk.CTkLabel(
+                self, text=texto, font=fuente_label,
+                text_color=theme.COLOR_TEXTO,
+            ).pack(anchor="w", padx=30, pady=(8, 3))
+            entrada = ctk.CTkEntry(
+                self, width=320, height=38, corner_radius=8, show="*",
+                font=fuente_texto, fg_color=theme.COLOR_CAMPO,
+                text_color=theme.COLOR_TEXTO,
+                border_color=theme.COLOR_BORDE_SUAVE,
+            )
+            entrada.pack(padx=30)
+            return entrada
 
-        tk.Label(
-            frame_inputs,
-            text="Nueva contraseña:",
-            fg="white",
-            bg="#2b2b2b",
-            font=("Helvetica", 9),
-        ).pack(anchor="w")
-        self.txt_nueva = tk.Entry(
-            frame_inputs,
-            show="*",
-            bg="#3b3b3b",
-            fg="white",
-            insertbackground="white",
-            font=("Helvetica", 10),
-        )
-        self.txt_nueva.pack(fill="x", pady=(0, 10), ipady=3)
+        self.txt_actual = crear_campo("Contraseña actual")
+        self.txt_nueva = crear_campo("Nueva contraseña")
+        self.txt_confirmar = crear_campo("Confirmar nueva contraseña")
 
-        tk.Label(
-            frame_inputs,
-            text="Confirmar nueva contraseña:",
-            fg="white",
-            bg="#2b2b2b",
-            font=("Helvetica", 9),
-        ).pack(anchor="w")
-        self.txt_confirmar = tk.Entry(
-            frame_inputs,
-            show="*",
-            bg="#3b3b3b",
-            fg="white",
-            insertbackground="white",
-            font=("Helvetica", 10),
-        )
-        self.txt_confirmar.pack(fill="x", pady=(0, 12), ipady=3)
-
-        tk.Button(
-            self,
-            text="Guardar Cambio",
-            bg="#245f8a",
-            fg="white",
-            font=("Helvetica", 10, "bold"),
-            bd=0,
-            pady=6,
-            cursor="hand2",
+        ctk.CTkButton(
+            self, text="Guardar cambio", height=42, corner_radius=10,
+            font=fuente_label, fg_color=theme.COLOR_BOTON,
+            hover_color=theme.COLOR_BOTON_HOVER,
+            text_color=theme.COLOR_TEXTO_BOTON,
             command=self._guardar_cambio,
-        ).pack(fill="x", padx=20, pady=5)
-
-        self.txt_actual.focus_set()
+        ).pack(fill="x", padx=30, pady=(22, 25))
 
     def _guardar_cambio(self):
+        print("hijos:", len(self.winfo_children()))
+        print("ventanas:", sum(1 for w in self.master.winfo_children() if isinstance(w, CambiarPassView)))
+        print("get():", len(self.txt_actual.get()), "| interno:", len(self.txt_actual._entry.get()))
         exito, mensaje = CambiarPassController.cambiar_contrasena(
             self.nombre_usuario,
             self.txt_actual.get(),
@@ -107,7 +76,8 @@ class CambiarPassView(tk.Toplevel):
         )
 
         if exito:
-            messagebox.showinfo("Éxito", mensaje, parent=self)
+            avisar(self,"Éxito", mensaje)
             self.destroy()
         else:
-            messagebox.showerror("Error", mensaje, parent=self)
+            avisar(self,"Error", mensaje, tipo="error")
+            self.grab_set()

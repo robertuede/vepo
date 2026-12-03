@@ -19,6 +19,7 @@ class DashboardVentana:
         self.root = root
         self.root.title("Panel Principal - VEPO")
         self.root.geometry("1280x720")
+        self.root.after(50, lambda: self.root.state("zoomed"))
         self.root.resizable(True, True)
         self.root.configure(fg_color=theme.COLOR_FONDO)
 
@@ -142,7 +143,7 @@ class DashboardVentana:
 
     def abrir_admin(self):
         if not self.es_admin:
-            avisar("Acceso Denegado", "No tienes permisos para acceder a esta sección.")
+            avisar(self.root, "Acceso Denegado", "No tienes permisos para acceder a esta sección.", tipo="error")
             return
         self.root.withdraw()
         AdminView(self.root, self.id_employee)

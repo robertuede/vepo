@@ -276,7 +276,7 @@ class IngresosView(ctk.CTkFrame):
     def iniciar_edicion_ingreso(self):
         seleccion = self.tree_ingresos.selection()
         if not seleccion:
-            avisar("Aviso", "Selecciona un registro para editar.")
+            avisar(self, "Aviso", "Selecciona un registro para editar.")
             return
 
         iid = seleccion[0]
@@ -298,14 +298,16 @@ class IngresosView(ctk.CTkFrame):
     def eliminar_ingreso(self):
         seleccion = self.tree_ingresos.selection()
         if not seleccion:
-            avisar("Aviso", "Selecciona un registro para eliminar.")
+            avisar(self, "Aviso", "Selecciona un registro para eliminar.")
             return
 
         iid = seleccion[0]
         if iid not in self.ventas:
             return
 
-        if avisar("Confirmar", "¿Deseas eliminar el registro seleccionado?"):
+        if confirmar(self, "Eliminar registro",
+            "¿Deseas eliminar el registro seleccionado?",
+            texto_si="Eliminar", texto_no="Cancelar", peligro=True,):
             exito, mensaje = IngresoController.eliminar(int(iid))
             if exito:
                 if self.id_sell_editando == int(iid):
