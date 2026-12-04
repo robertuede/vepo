@@ -44,13 +44,28 @@ class CambiarPassView(ctk.CTkToplevel):
                 self, text=texto, font=fuente_label,
                 text_color=theme.COLOR_TEXTO,
             ).pack(anchor="w", padx=30, pady=(8, 3))
+
+            fila = ctk.CTkFrame(self, fg_color="transparent")
+            fila.pack(padx=30)
+
             entrada = ctk.CTkEntry(
-                self, width=320, height=38, corner_radius=8, show="*",
+                fila, width=235, height=38, corner_radius=8, show="*",
                 font=fuente_texto, fg_color=theme.COLOR_CAMPO,
                 text_color=theme.COLOR_TEXTO,
                 border_color=theme.COLOR_BORDE_SUAVE,
             )
-            entrada.pack(padx=30)
+            entrada.pack(side="left")
+
+            boton = ctk.CTkButton(
+                fila, text="VER", width=80, height=38, corner_radius=8,
+                font=ctk.CTkFont(family=theme.FUENTE, size=12, weight="bold"),
+                fg_color="transparent", text_color=theme.COLOR_TEXTO,
+                hover_color=theme.COLOR_HOVER_SUAVE,
+                border_width=2, border_color=theme.COLOR_BORDE_SUAVE,
+            )
+            boton.configure(command=lambda: self._alternar_ver(entrada, boton))
+            boton.pack(side="left", padx=(5, 0))
+
             return entrada
 
         self.txt_actual = crear_campo("Contraseña actual")
@@ -64,6 +79,14 @@ class CambiarPassView(ctk.CTkToplevel):
             text_color=theme.COLOR_TEXTO_BOTON,
             command=self._guardar_cambio,
         ).pack(fill="x", padx=30, pady=(22, 25))
+
+    def _alternar_ver(self, entrada, boton):
+        if entrada.cget("show") == "*":
+            entrada.configure(show="")
+            boton.configure(text="OCULTAR")
+        else:
+            entrada.configure(show="*")
+            boton.configure(text="VER")
 
     def _guardar_cambio(self):
         exito, mensaje = CambiarPassController.cambiar_contrasena(
